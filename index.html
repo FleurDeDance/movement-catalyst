@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#111215" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Slot &amp; Shift" />
+  <meta name="apple-mobile-web-app-title" content="Movement Catalyst" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>Slot &amp; Shift — Pro Laban/Bartenieff Creative Studio</title>
+  <title>Movement Catalyst — Pro Laban/Bartenieff Creative Studio</title>
   <style>
     :root {
       --bg: #111215;
@@ -891,7 +891,7 @@
   <div class="app">
     <header>
       <div class="brand">
-        <h1>Slot &amp; Shift</h1>
+        <h1>Movement Catalyst</h1>
         <span class="subtitle">Pro Laban / Bartenieff Creative Studio</span>
       </div>
       <div class="header-actions">
@@ -989,7 +989,7 @@
         </div>
       </div>
       <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
-        Mark your <strong>habitual comfort defaults</strong>. When active, Slot &amp; Shift strongly weights spins toward your underused movement territory—pushing past trained muscle memory.
+        Mark your <strong>habitual comfort defaults</strong>. When active, Movement Catalyst strongly weights spins toward your underused movement territory—pushing past trained muscle memory.
       </p>
       <div class="habit-grid">
         <div class="habit-box">
@@ -2076,9 +2076,9 @@
     };
 
     try {
-      const s = localStorage.getItem("slotShift_sparks");
+      const s = localStorage.getItem("movementCatalyst_sparks") || localStorage.getItem("slotShift_sparks");
       if (s) state.sparks = JSON.parse(s);
-      const h = localStorage.getItem("slotShift_habits");
+      const h = localStorage.getItem("movementCatalyst_habits") || localStorage.getItem("slotShift_habits");
       if (h) Object.assign(state.habits, JSON.parse(h));
     } catch (_) {}
 
@@ -2596,14 +2596,14 @@
         note: note.trim()
       };
       state.sparks.unshift(entry);
-      try { localStorage.setItem("slotShift_sparks", JSON.stringify(state.sparks)); } catch (_) {}
+      try { localStorage.setItem("movementCatalyst_sparks", JSON.stringify(state.sparks)); } catch (_) {}
       playChime("lock");
       renderSparks();
     }
 
     function exportSparksMarkdown() {
       if (state.sparks.length === 0) return;
-      const lines = ["# Slot & Shift — Pro Studio Sparks Log", ""];
+      const lines = ["# Movement Catalyst — Pro Studio Sparks Log", ""];
       state.sparks.forEach((s, idx) => {
         lines.push(`## Spark ${state.sparks.length - idx} (${s.timestamp} · ${s.mode} / ${s.scope})`);
         Object.entries(s.combo).forEach(([k, v]) => lines.push(`- **${k}:** ${v}`));
@@ -2614,7 +2614,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `Slot-and-Shift-Sparks-${new Date().toISOString().slice(0, 10)}.md`;
+      a.download = `Movement-Catalyst-Sparks-${new Date().toISOString().slice(0, 10)}.md`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2646,7 +2646,7 @@
 
     window.deleteSpark = function(id) {
       state.sparks = state.sparks.filter(s => s.id !== id);
-      try { localStorage.setItem("slotShift_sparks", JSON.stringify(state.sparks)); } catch (_) {}
+      try { localStorage.setItem("movementCatalyst_sparks", JSON.stringify(state.sparks)); } catch (_) {}
       renderSparks();
     };
 
@@ -2910,7 +2910,7 @@
         const val = chip.dataset.val;
         state.habits[key] = (state.habits[key] === val) ? null : val;
         group.querySelectorAll(".habit-chip").forEach(c => c.classList.toggle("selected", c.dataset.val === state.habits[key]));
-        try { localStorage.setItem("slotShift_habits", JSON.stringify(state.habits)); } catch (_) {}
+        try { localStorage.setItem("movementCatalyst_habits", JSON.stringify(state.habits)); } catch (_) {}
         state.habitMode = Object.values(state.habits).some(Boolean);
         render();
       });
@@ -2968,7 +2968,7 @@
     document.getElementById("btnClearSparks").addEventListener("click", () => {
       if (!state.sparks.length) return;
       state.sparks = [];
-      try { localStorage.removeItem("slotShift_sparks"); } catch (_) {}
+      try { localStorage.removeItem("movementCatalyst_sparks"); localStorage.removeItem("slotShift_sparks"); } catch (_) {}
       renderSparks();
     });
 

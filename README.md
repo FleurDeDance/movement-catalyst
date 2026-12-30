@@ -1,4 +1,6 @@
-# Slot & Shift — Pro Laban/Bartenieff Creative Studio
+# Movement Catalyst — Pro Laban/Bartenieff Creative Studio
+
+**Live Studio App:** [fleurdedance.github.io/movement-catalyst](https://fleurdedance.github.io/movement-catalyst/)
 
 An offline-ready, mobile-friendly creative movement game grounded in **Laban Movement Analysis (BESS)**, **Bartenieff Fundamentals**, **Body-Mind Centering**, **The Time Map**, and Alexandra Beller’s ***The Anatomy of Art***.
 

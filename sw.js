@@ -1,4 +1,4 @@
-const CACHE_NAME = "slot-and-shift-v1";
+const CACHE_NAME = "movement-catalyst-v1";
 const ASSETS = [
   "./",
   "./index.html",
