@@ -2,7 +2,7 @@
 
 Built for **professionals, choreographers, and advanced dancers** who want zero-prep randomness so 100% of limited studio time goes into moving—not organizing prompts.
 
-Open [index.html](file:///Volumes/homes/Tammy/Movement/LABAN/Slot-and-Shift/index.html) in any browser (Mac, iPad, or phone — works 100% offline).
+Open [index.html](./index.html) locally or launch the live web app at [fleurdedance.github.io/slot-and-shift](https://fleurdedance.github.io/slot-and-shift/) in any browser (Mac, iPad, or phone — works 100% offline once loaded).
 
 ---
 

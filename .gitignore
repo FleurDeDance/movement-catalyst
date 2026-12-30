@@ -1,0 +1,21 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.credentials
+secrets.*
+
+# macOS & OS clutter
+.DS_Store
+._*
+Thumbs.db
+
+# Editor & backup files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
