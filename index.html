@@ -3503,6 +3503,20 @@
       }
     });
 
+    function stopAllMediaAndTimers() {
+      clearSessionLoops();
+      state.session.paused = true;
+      pauseAutoTimer();
+      if (audioCtx) {
+        try { audioCtx.suspend().catch(() => {}); } catch (_) {}
+      }
+    }
+    window.addEventListener("pagehide", stopAllMediaAndTimers);
+    window.addEventListener("beforeunload", stopAllMediaAndTimers);
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "fddStopAudio") stopAllMediaAndTimers();
+    });
+
     // Initial spin
     spinUnlocked(false);
     resetTimer();
