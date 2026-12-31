@@ -341,12 +341,46 @@
 
     /* Action Bar */
     .action-bar {
+      position: sticky;
+      top: 6px;
+      z-index: 20;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 16px;
+      padding: 8px 10px;
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+    }
+
+    .studio-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .studio-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     .main-spins {
@@ -855,13 +889,14 @@
     body.floor-mode .quick-launch,
     body.floor-mode .control-bar,
     body.floor-mode .kbd-hint,
+    body.floor-mode .prompt-explain,
     body.floor-mode .brand .subtitle { display: none !important; }
     body.floor-mode .app { max-width: 1640px; padding-top: 12px; }
-    body.floor-mode .reel-card { min-height: 360px; padding: 20px; }
-    body.floor-mode .prompt-title { font-size: 1.85rem; }
-    body.floor-mode .prompt-cue { font-size: 1.04rem; }
-    body.floor-mode .prompt-action-box { font-size: 0.96rem; padding: 12px 14px; }
-    body.floor-mode .synthesis-text p { font-size: 1.15rem; }
+    body.floor-mode .reel-card { min-height: 270px; padding: 18px; }
+    body.floor-mode .prompt-title { font-size: 1.75rem; }
+    body.floor-mode .prompt-cue { font-size: 1.02rem; }
+    body.floor-mode .prompt-action-box { font-size: 0.94rem; padding: 11px 13px; }
+    body.floor-mode .synthesis-text p { font-size: 1.12rem; }
 
     .kbd-hint { text-align: center; font-size: 0.76rem; color: var(--text-dim); margin-top: 8px; }
     kbd {
@@ -876,7 +911,7 @@
 
     @media print {
       body { background: #fff !important; color: #111 !important; }
-      .quick-launch, .control-bar, .action-bar, .timer-strip, .session-banner, .header-actions, .kbd-hint, .reel-controls, .flip-btn { display: none !important; }
+      .quick-launch, .control-bar, .action-bar, .timer-strip, .session-banner, .header-actions, .kbd-hint, .reel-controls, .flip-btn, .focus-bar, .close-drawer, .spark-input-row, .studio-toast, #btnCopySynthesis, #btnRegenArc, #btnSaveArcSpark, #btnToggleA, #btnToggleB { display: none !important; }
       .reel-card, .ref-card, .synthesis-box, .arc-card { box-shadow: none !important; break-inside: avoid; border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; }
       .reels-grid { grid-template-columns: repeat(2, 1fr) !important; }
       .prompt-cue, .prompt-action-box, .ref-card ul { color: #333 !important; }
@@ -1167,6 +1202,7 @@
       Shortcuts: <kbd>Space</kbd> Spin · <kbd>O</kbd> Focus 1 Card · <kbd>←</kbd>/<kbd>→</kbd> Step Card · <kbd>1</kbd>–<kbd>5</kbd> Lock Reel · <kbd>M</kbd> Shift 1 Reel · <kbd>F</kbd> Polarity Flip · <kbd>R</kbd> Restart · <kbd>E</kbd> Explain · <kbd>V</kbd> Floor View · <kbd>S</kbd> Save Spark
     </div>
   </div>
+  <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
 
   <script>
     const REEL_META = [
@@ -2066,20 +2102,23 @@
         intervalMode: "counts32",
         remainingMs: 18820,
         totalMs: 18820,
-        lastTick: 0,
+        endAt: null,
+        intervalId: null,
         rafId: null,
         taps: []
       },
       session: {
         active: false,
         presetId: null,
+        prevScope: null,
         title: "",
         phases: [],
         phaseIdx: 0,
         remainingMs: 0,
         totalMs: 0,
         paused: false,
-        lastTick: 0,
+        endAt: null,
+        intervalId: null,
         rafId: null
       },
       sparks: []
@@ -2090,59 +2129,138 @@
       if (s) state.sparks = JSON.parse(s);
       const h = localStorage.getItem("movementCatalyst_habits") || localStorage.getItem("slotShift_habits");
       if (h) Object.assign(state.habits, JSON.parse(h));
+      const hm = localStorage.getItem("movementCatalyst_habitMode");
+      if (hm !== null) {
+        state.habitMode = hm === "1" && Object.values(state.habits).some(Boolean);
+      } else {
+        state.habitMode = Object.values(state.habits).some(Boolean);
+      }
     } catch (_) {}
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("studioToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function persistHabitMode() {
+      try { localStorage.setItem("movementCatalyst_habitMode", state.habitMode ? "1" : "0"); } catch (_) {}
+    }
 
     // =========================================================================
     // AUDIO CHIME
     // =========================================================================
     let audioCtx = null;
-    function playChime(type = "spin") {
-      if (!state.soundOn) return;
+    function unlockAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        if (type === "phase") {
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.exponentialRampToValueAtTime(660, now + 0.22);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.46);
-        } else if (type === "shift") {
-          osc.frequency.setValueAtTime(528, now);
-          osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
-          gain.gain.setValueAtTime(0.075, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.33);
-        } else if (type === "lock") {
-          osc.frequency.setValueAtTime(420, now);
-          gain.gain.setValueAtTime(0.045, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.09);
-        } else {
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(480, now + 0.1);
-          gain.gain.setValueAtTime(0.055, now);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.17);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.18);
+        if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
+          return audioCtx.resume().catch(() => {});
         }
       } catch (_) {}
+      return Promise.resolve();
+    }
+
+    function playChime(type = "spin") {
+      if (!state.soundOn) return;
+      Promise.resolve(unlockAudio()).then(() => {
+        if (!audioCtx || audioCtx.state !== "running") return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          if (type === "phase") {
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.22);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.46);
+          } else if (type === "shift") {
+            osc.frequency.setValueAtTime(528, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.14);
+            gain.gain.setValueAtTime(0.075, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.32);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.33);
+          } else if (type === "lock") {
+            osc.frequency.setValueAtTime(420, now);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.09);
+          } else {
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(480, now + 0.1);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.17);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.18);
+          }
+        } catch (_) {}
+      });
     }
 
     // =========================================================================
-    // SMART NO-REPEAT + HABIT-BREAKER ENGINE
+    // SMART NO-REPEAT + HABIT-BREAKER + COHESIVE LABAN ENGINE
     // =========================================================================
+    // Non-BESS concepts (BMC Somatics, Time Map, Anatomy of Art / Beller Disruptors)
+    const NON_BESS_IDS = new Set([
+      "b-skeletal", "b-fluid", "b-organ", "b-instability", "b-held-active", "b-micro",
+      "sp-fill", "sp-anchor", "sp-fracture", "sp-behind",
+      "c-urgency", "c-suspension", "c-loop", "c-drift", "c-sync",
+      "c-beller-reverse", "c-beller-story", "c-beller-env", "c-beller-genre", "c-beller-static"
+    ]);
+
+    // Hard literal Laban/Bartenieff contradictions gently avoided during spins
+    const CONFLICT_PAIRS = [
+      ["e-vision", "sh-pyramid"],
+      ["e-vision", "b-yield-reach"],
+      ["e-vision", "b-upper-lower"],
+      ["e-spell", "c-urgency"],
+      ["e-passion", "sp-dim-scale"],
+      ["e-passion", "sp-steeple"],
+      ["e-passion", "sp-diagonals"],
+      ["sh-ball", "sp-steeple"],
+      ["sh-ball", "sp-dim-scale"],
+      ["sh-arc", "e-glide"],
+      ["sh-arc", "sp-steeple"],
+      ["sp-anchor", "b-upper-lower"]
+    ];
+
+    const HARD_CONFLICTS = {};
+    CONFLICT_PAIRS.forEach(([a, b]) => {
+      if (!HARD_CONFLICTS[a]) HARD_CONFLICTS[a] = new Set();
+      if (!HARD_CONFLICTS[b]) HARD_CONFLICTS[b] = new Set();
+      HARD_CONFLICTS[a].add(b);
+      HARD_CONFLICTS[b].add(a);
+    });
+
+    function getActivePeerIds(excludeReelId) {
+      const ids = [];
+      REEL_META.forEach(m => {
+        if (m.id === excludeReelId) return;
+        const r = state.reels[m.id];
+        if (r.active && r.item) ids.push(r.item.id);
+      });
+      return ids;
+    }
+
+    function getAllowedReelIds() {
+      return state.mode === "mismatch"
+        ? ["body", "shape", "space"]
+        : REEL_META.map(m => m.id);
+    }
+
     function getPool(reelId) {
       const items = LIBRARY[reelId];
       if (state.scope === "bess") {
-        const filtered = items.filter(i => i.level === "core" || (reelId === "effort" && i.tag.includes("State")) || (reelId === "effort" && i.tag.includes("Drive")));
+        const filtered = items.filter(i => !NON_BESS_IDS.has(i.id));
         return filtered.length ? filtered : items;
       }
       if (state.scope === "deep") {
@@ -2152,15 +2270,28 @@
       return items;
     }
 
-    function pickSmart(reelId, avoidId = null) {
+    function pickSmart(reelId, avoidIdOrList = null, peerIds = []) {
       let pool = getPool(reelId);
       const recent = state.recentIds[reelId];
+      const avoidSet = new Set(
+        Array.isArray(avoidIdOrList)
+          ? avoidIdOrList.filter(Boolean)
+          : avoidIdOrList ? [avoidIdOrList] : []
+      );
 
-      let fresh = pool.filter(x => x.id !== avoidId && !recent.includes(x.id));
+      let fresh = pool.filter(x => !avoidSet.has(x.id) && !recent.includes(x.id));
       if (fresh.length === 0) {
-        state.recentIds[reelId] = avoidId ? [avoidId] : [];
-        fresh = pool.filter(x => x.id !== avoidId);
+        state.recentIds[reelId] = Array.from(avoidSet);
+        fresh = pool.filter(x => !avoidSet.has(x.id));
         if (fresh.length === 0) fresh = pool;
+      }
+
+      if (peerIds.length > 0) {
+        const nonConflicting = fresh.filter(item => {
+          const conflicts = HARD_CONFLICTS[item.id];
+          return !conflicts || !peerIds.some(pid => conflicts.has(pid));
+        });
+        if (nonConflicting.length > 0) fresh = nonConflicting;
       }
 
       const weights = fresh.map(item => {
@@ -2171,7 +2302,7 @@
             if (item.traits[k]) w *= (item.traits[k] === defVal) ? 0.2 : 2.5;
           }
         }
-        return Math.max(1, w);
+        return Math.max(0.1, w);
       });
 
       const total = weights.reduce((a, b) => a + b, 0);
@@ -2192,39 +2323,102 @@
       return LIBRARY[reelId].find(item => item.id === id) || null;
     }
 
+    function findScopeOpposite(reelId, item) {
+      if (!item) return null;
+      const pool = getPool(reelId);
+      const poolIds = new Set(pool.map(x => x.id));
+      if (item.oppositeId && poolIds.has(item.oppositeId)) {
+        return findItemById(reelId, item.oppositeId);
+      }
+      return pickSmart(reelId, item.id, getActivePeerIds(reelId));
+    }
+
+    function shortFlipLabel(title) {
+      if (!title) return "";
+      const clean = title.replace(/\s*\(.*?\)\s*/g, " ").trim();
+      const words = clean.split(/\s+/);
+      if (words.length <= 2 && clean.length <= 16) return clean;
+      const two = `${words[0]} ${words[1] || ""}`.trim();
+      return two.length <= 16 ? two : words[0];
+    }
+
     // =========================================================================
     // SPINNING, RESTART & PHRASE ARCHITECT
     // =========================================================================
-    function spinReel(reelId, animate = true) {
+    function spinReel(reelId, animate = true, peerIds = null) {
       const r = state.reels[reelId];
-      if (!r.active || r.locked) return;
-      r.item = pickSmart(reelId, r.item ? r.item.id : null);
+      if (!r.active || r.locked) return false;
+      const peers = peerIds !== null ? peerIds : getActivePeerIds(reelId);
+      r.item = pickSmart(reelId, r.item ? r.item.id : null, peers);
       if (animate) triggerCardPulse(reelId);
+      return true;
     }
 
-    function spinUnlocked(sound = true) {
+    function spinUnlocked(sound = true, { includeMismatch = true } = {}) {
       if (state.mode === "arc") {
         generatePhraseArc(sound);
         return;
       }
       if (state.focusOne) {
-        state.reels[state.focusReelId].active = true;
-        state.reels[state.focusReelId].locked = false;
+        const allowed = getAllowedReelIds();
+        if (!allowed.includes(state.focusReelId)) state.focusReelId = allowed[0];
+        const r = state.reels[state.focusReelId];
+        r.active = true;
+        if (r.locked) {
+          showToast("This card is locked — unlock it to spin");
+          return;
+        }
         spinReel(state.focusReelId, true);
         if (sound) playChime("spin");
         render();
         return;
       }
-      REEL_META.forEach(m => spinReel(m.id, true));
-      if (state.mode === "mismatch") spinMismatch();
+
+      const allowed = getAllowedReelIds();
+      // Collect locked peer IDs first so unlocked reels avoid conflicts with locked reels AND each other
+      const chosenPeerIds = allowed
+        .filter(id => state.reels[id].active && state.reels[id].locked && state.reels[id].item)
+        .map(id => state.reels[id].item.id);
+
+      let spunAny = false;
+      allowed.forEach(id => {
+        if (spinReel(id, true, chosenPeerIds)) {
+          spunAny = true;
+          if (state.reels[id].item) chosenPeerIds.push(state.reels[id].item.id);
+        }
+      });
+
+      if (state.mode === "mismatch" && includeMismatch) {
+        spinMismatch();
+        spunAny = true;
+      }
+
+      if (!spunAny) {
+        showToast("All reels are locked — click Unlock All to spin");
+        return;
+      }
       if (sound) playChime("spin");
       render();
     }
 
+    function toggleFocusOne() {
+      if (state.mode === "arc") setMode("solo");
+      state.focusOne = !state.focusOne;
+      if (state.focusOne) {
+        const allowed = getAllowedReelIds();
+        if (!allowed.includes(state.focusReelId)) state.focusReelId = allowed[0];
+        state.reels[state.focusReelId].active = true;
+        if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
+      }
+      playChime("lock");
+      render();
+    }
+
     function stepFocusReel(delta) {
-      const idx = REEL_META.findIndex(m => m.id === state.focusReelId);
-      const next = (idx + delta + REEL_META.length) % REEL_META.length;
-      state.focusReelId = REEL_META[next].id;
+      const allowed = getAllowedReelIds();
+      const idx = Math.max(0, allowed.indexOf(state.focusReelId));
+      const next = (idx + delta + allowed.length) % allowed.length;
+      state.focusReelId = allowed[next];
       state.reels[state.focusReelId].active = true;
       if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
       playChime("lock");
@@ -2232,7 +2426,8 @@
     }
 
     function surpriseSingleFocus() {
-      const choice = REEL_META[Math.floor(Math.random() * REEL_META.length)].id;
+      const allowed = getAllowedReelIds();
+      const choice = allowed[Math.floor(Math.random() * allowed.length)];
       state.focusOne = true;
       state.focusReelId = choice;
       state.reels[choice].active = true;
@@ -2255,7 +2450,8 @@
         document.getElementById(d).classList.remove("visible");
       });
 
-      // Reset recent history, unlock & reactivate all 5 reels, restore clean solo/partner board
+      // Reset scope, recent history, unlock & reactivate all 5 reels, restore clean solo/partner board
+      setScope("all");
       state.focusOne = false;
       REEL_META.forEach(m => {
         state.recentIds[m.id] = [];
@@ -2268,20 +2464,34 @@
       spinUnlocked(true);
     }
 
-    function shiftOneReel() {
-      const candidates = REEL_META.map(m => m.id).filter(id => state.reels[id].active && !state.reels[id].locked);
-      if (candidates.length === 0) return;
+    function shiftOneReel(silent = false) {
+      if (state.mode === "arc") return;
+      if (state.focusOne) {
+        const r = state.reels[state.focusReelId];
+        if (!r || !r.active || r.locked) {
+          if (!silent) showToast("This card is locked — unlock it to shift");
+          return;
+        }
+        spinReel(state.focusReelId, true);
+        if (!silent) playChime("shift");
+        render();
+        return;
+      }
+      const candidates = getAllowedReelIds().filter(id => state.reels[id].active && !state.reels[id].locked);
+      if (candidates.length === 0) {
+        if (!silent) showToast("All reels are locked — click Unlock All");
+        return;
+      }
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
       spinReel(chosen, true);
-      if (state.mode === "mismatch") spinMismatch();
-      playChime("shift");
+      if (!silent) playChime("shift");
       render();
     }
 
     function flipReel(reelId) {
       const r = state.reels[reelId];
-      if (!r.item || !r.item.oppositeId) return;
-      const opp = findItemById(reelId, r.item.oppositeId);
+      if (!r || !r.active || !r.item) return;
+      const opp = findScopeOpposite(reelId, r.item);
       if (opp) {
         r.item = opp;
         triggerCardPulse(reelId);
@@ -2290,54 +2500,64 @@
       }
     }
 
-    function flipAll() {
+    function flipAll(silent = false) {
+      if (state.mode === "arc") return;
+      const targetIds = state.focusOne ? [state.focusReelId] : getAllowedReelIds();
       let flipped = false;
-      REEL_META.forEach(m => {
-        const r = state.reels[m.id];
-        if (r.active && !r.locked && r.item && r.item.oppositeId) {
-          const opp = findItemById(m.id, r.item.oppositeId);
-          if (opp) { r.item = opp; triggerCardPulse(m.id); flipped = true; }
+      targetIds.forEach(id => {
+        const r = state.reels[id];
+        if (r.active && !r.locked && r.item) {
+          const opp = findScopeOpposite(id, r.item);
+          if (opp) { r.item = opp; triggerCardPulse(id); flipped = true; }
         }
       });
-      if (flipped) { playChime("shift"); render(); }
+      if (flipped) {
+        if (!silent) playChime("shift");
+        render();
+      } else if (!silent) {
+        showToast("Unlock a reel to flip polarity");
+      }
     }
 
     function spinMismatch() {
       const effA = pickSmart("effort");
       const effB = pickSmart("effort", effA.id);
-      const catA = pickSmart("catalyst");
-      const catB = pickSmart("catalyst", catA.id);
+      const catA = pickSmart("catalyst", null, [effA.id]);
+      const catB = pickSmart("catalyst", catA.id, [effB.id]);
       state.mismatch.a = { effort: effA, catalyst: catA, revealed: false };
       state.mismatch.b = { effort: effB, catalyst: catB, revealed: false };
     }
 
     function generatePhraseArc(sound = true) {
       const e1 = pickSmart("effort");
-      const e2 = (e1.oppositeId && findItemById("effort", e1.oppositeId)) || pickSmart("effort", e1.id);
-      const e3 = pickSmart("effort", e2.id);
+      const e2 = findScopeOpposite("effort", e1) || pickSmart("effort", e1.id);
+      if (e2 && !state.recentIds.effort.includes(e2.id)) {
+        state.recentIds.effort.push(e2.id);
+      }
+      const e3 = pickSmart("effort", [e1.id, e2.id]);
 
       state.arc = [
         {
           beat: "Part 1 · Seed / Entry (Counts 1–8)",
           note: "Establish your physical voice cleanly.",
-          body: pickSmart("body"),
+          body: pickSmart("body", null, [e1.id]),
           effort: e1,
-          space: pickSmart("space")
+          space: pickSmart("space", null, [e1.id])
         },
         {
           beat: "Part 2 · Shift / Development (Counts 9–16)",
           note: "Pivot through polarity or spatial rupture.",
-          shape: pickSmart("shape"),
+          shape: pickSmart("shape", null, [e2.id]),
           effort: e2,
-          catalyst: pickSmart("catalyst")
+          catalyst: pickSmart("catalyst", null, [e2.id])
         },
         {
           beat: "Part 3 · Peak / Resolution (Counts 17–24)",
           note: "Crystallize the contrast and resolve with intent.",
-          body: pickSmart("body"),
+          body: pickSmart("body", null, [e3.id]),
           effort: e3,
-          space: pickSmart("space"),
-          catalyst: pickSmart("catalyst")
+          space: pickSmart("space", null, [e3.id]),
+          catalyst: pickSmart("catalyst", null, [e3.id])
         }
       ];
       if (sound) playChime("spin");
@@ -2378,7 +2598,7 @@
             name: "3/4 · Polarity Flip",
             sub: "Invert Effort & Space polarities right in motion!",
             durationSec: 75,
-            run: () => { state.reels.body.locked = false; flipAll(); }
+            run: () => { state.reels.body.locked = false; flipAll(true); }
           },
           {
             name: "4/4 · Full Integration + Catalyst",
@@ -2396,7 +2616,15 @@
             name: "1/5 · Defamiliarize Seed",
             sub: "Start lean with Effort + Space (Deep Lab territory).",
             durationSec: 120,
-            run: () => { setScope("deep"); setReelsActive(["effort", "space"], true); spinUnlocked(false); }
+            run: () => {
+              setScope("deep");
+              if (Object.values(state.habits).some(Boolean)) {
+                state.habitMode = true;
+                persistHabitMode();
+              }
+              setReelsActive(["effort", "space"], true);
+              spinUnlocked(false);
+            }
           },
           {
             name: "2/5 · Layer Body & Shape",
@@ -2408,7 +2636,7 @@
             name: "3/5 · Single-Variable Shift",
             sub: "Mutate ONE reel to push past habitual fallback.",
             durationSec: 120,
-            run: () => { shiftOneReel(); }
+            run: () => { shiftOneReel(true); }
           },
           {
             name: "4/5 · Disruptor Drop",
@@ -2420,7 +2648,7 @@
             name: "5/5 · Polarity Flip & Harvest",
             sub: "Invert polarities, harvest your favorite motif, hit Save Spark!",
             durationSec: 120,
-            run: () => { flipAll(); }
+            run: () => { flipAll(true); }
           }
         ]
       },
@@ -2438,7 +2666,7 @@
     function setReelsActive(ids, unlockAll = false) {
       REEL_META.forEach(m => {
         state.reels[m.id].active = ids.includes(m.id);
-        if (unlockAll) state.reels[m.id].locked = false;
+        if (unlockAll || !state.reels[m.id].active) state.reels[m.id].locked = false;
       });
     }
 
@@ -2446,9 +2674,12 @@
       state.mode = mode;
       document.querySelectorAll("#modeSelect button").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
       if (mode === "mismatch") {
+        state.focusOne = false;
         setReelsActive(["body", "shape", "space"], true);
         spinMismatch();
       } else if (mode === "arc") {
+        state.focusOne = false;
+        pauseAutoTimer();
         if (state.arc.length === 0) generatePhraseArc(false);
       } else {
         setReelsActive(["body", "effort", "shape", "space", "catalyst"], false);
@@ -2460,16 +2691,35 @@
       document.querySelectorAll("#scopeSelect button").forEach(b => b.classList.toggle("active", b.dataset.scope === scope));
     }
 
+    function clearSessionLoops() {
+      const s = state.session;
+      if (s.rafId) { cancelAnimationFrame(s.rafId); s.rafId = null; }
+      if (s.intervalId) { clearInterval(s.intervalId); s.intervalId = null; }
+    }
+
+    function formatMmSs(ms) {
+      const secs = Math.max(0, Math.ceil(ms / 1000));
+      const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+      const ss = String(secs % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
     function stopSession() {
+      const prevScope = state.session.prevScope;
       state.session.active = false;
       state.session.presetId = null;
-      if (state.session.rafId) cancelAnimationFrame(state.session.rafId);
+      state.session.prevScope = null;
+      state.session.endAt = null;
+      clearSessionLoops();
+      if (prevScope) setScope(prevScope);
       document.getElementById("sessionBanner").classList.remove("visible");
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("running"));
     }
 
     function startPreset(presetId) {
       stopSession();
+      pauseAutoTimer();
+      state.focusOne = false;
       const preset = PRESETS[presetId];
       if (!preset) return;
 
@@ -2492,70 +2742,88 @@
         document.getElementById("timerStrip").classList.add("visible");
         document.getElementById("btnToggleTimer").classList.add("badge-on");
         resetTimer();
-        if (!state.timer.running) startAutoTimer();
+        startAutoTimer();
         return;
       }
 
       setMode(preset.mode);
       state.session.active = true;
       state.session.presetId = presetId;
+      state.session.prevScope = presetId === "habit10" ? state.scope : null;
       state.session.title = preset.title;
       state.session.phases = preset.phases;
       state.session.phaseIdx = 0;
       state.session.paused = false;
-      document.getElementById("btnSessionPause").textContent = "⏸ Pause";
+      const pauseBtn = document.getElementById("btnSessionPause");
+      const nextBtn = document.getElementById("btnSessionNext");
+      pauseBtn.disabled = false;
+      pauseBtn.style.display = "";
+      pauseBtn.textContent = "⏸ Pause";
+      nextBtn.disabled = false;
+      nextBtn.style.display = "";
       document.getElementById("sessionBanner").classList.add("visible");
       launchSessionPhase(0);
     }
 
     function launchSessionPhase(idx) {
       const s = state.session;
+      clearSessionLoops();
       if (idx >= s.phases.length) {
+        s.active = false;
+        s.phaseIdx = s.phases.length;
+        s.remainingMs = 0;
+        s.endAt = null;
+        s.paused = true;
         playChime("phase");
         document.getElementById("sessionPhase").textContent = "✓ Session Complete!";
         document.getElementById("sessionSub").textContent = "Hit ✦ Save Spark to log any movement gold you discovered.";
         document.getElementById("sessionReadout").textContent = "00:00";
         document.getElementById("sessionProgress").style.width = "100%";
-        s.paused = true;
+        document.getElementById("btnSessionPause").style.display = "none";
+        document.getElementById("btnSessionNext").style.display = "none";
         return;
       }
       s.phaseIdx = idx;
+      s.paused = false;
+      const pauseBtn = document.getElementById("btnSessionPause");
+      pauseBtn.textContent = "⏸ Pause";
       const p = s.phases[idx];
       s.totalMs = p.durationSec * 1000;
       s.remainingMs = s.totalMs;
-      s.lastTick = performance.now();
+      s.endAt = Date.now() + s.totalMs;
       p.run();
       playChime("phase");
       document.getElementById("sessionTitle").textContent = s.title;
       document.getElementById("sessionPhase").textContent = p.name;
       document.getElementById("sessionSub").textContent = p.sub;
+      document.getElementById("sessionProgress").style.width = "0%";
+      document.getElementById("sessionReadout").textContent = formatMmSs(s.totalMs);
       render();
-      if (s.rafId) cancelAnimationFrame(s.rafId);
+      s.intervalId = setInterval(checkSessionProgress, 250);
       s.rafId = requestAnimationFrame(tickSession);
     }
 
-    function tickSession(now) {
+    function checkSessionProgress() {
       const s = state.session;
-      if (!s.active || s.paused) return;
-      const dt = now - s.lastTick;
-      s.lastTick = now;
-      s.remainingMs -= dt;
-
+      if (!s.active || s.paused || s.endAt === null) return false;
+      s.remainingMs = Math.max(0, s.endAt - Date.now());
       if (s.remainingMs <= 0) {
         launchSessionPhase(s.phaseIdx + 1);
-        return;
+        return false;
       }
       const pct = Math.max(0, Math.min(100, (1 - s.remainingMs / s.totalMs) * 100));
       document.getElementById("sessionProgress").style.width = `${pct}%`;
-      const secs = Math.ceil(s.remainingMs / 1000);
-      const mm = String(Math.floor(secs / 60)).padStart(2, "0");
-      const ss = String(secs % 60).padStart(2, "0");
-      document.getElementById("sessionReadout").textContent = `${mm}:${ss}`;
-      s.rafId = requestAnimationFrame(tickSession);
+      document.getElementById("sessionReadout").textContent = formatMmSs(s.remainingMs);
+      return true;
+    }
+
+    function tickSession() {
+      if (!checkSessionProgress()) return;
+      state.session.rafId = requestAnimationFrame(tickSession);
     }
 
     // =========================================================================
-    // AUTO-SHIFT TIMER ENGINE
+    // AUTO-SHIFT TIMER ENGINE (Wall-Clock Synced)
     // =========================================================================
     function computeIntervalMs() {
       const m = state.timer.intervalMode;
@@ -2566,36 +2834,56 @@
       return 60000;
     }
 
+    function clearTimerLoops() {
+      if (state.timer.rafId) { cancelAnimationFrame(state.timer.rafId); state.timer.rafId = null; }
+      if (state.timer.intervalId) { clearInterval(state.timer.intervalId); state.timer.intervalId = null; }
+    }
+
     function resetTimer() {
       state.timer.totalMs = computeIntervalMs();
       state.timer.remainingMs = state.timer.totalMs;
+      state.timer.endAt = state.timer.running ? Date.now() + state.timer.totalMs : null;
       updateTimerUI();
     }
 
     function startAutoTimer() {
+      unlockAudio();
+      clearTimerLoops();
       state.timer.running = true;
       document.getElementById("btnTimerStart").textContent = "⏸ Pause";
-      state.timer.lastTick = performance.now();
+      if (state.timer.remainingMs <= 0) state.timer.remainingMs = computeIntervalMs();
+      state.timer.endAt = Date.now() + state.timer.remainingMs;
+      state.timer.intervalId = setInterval(checkAutoTimerProgress, 200);
       state.timer.rafId = requestAnimationFrame(tickTimer);
     }
 
     function pauseAutoTimer() {
+      if (state.timer.endAt !== null) {
+        state.timer.remainingMs = Math.max(0, state.timer.endAt - Date.now());
+      }
       state.timer.running = false;
+      state.timer.endAt = null;
       document.getElementById("btnTimerStart").textContent = "▶ Start";
-      if (state.timer.rafId) cancelAnimationFrame(state.timer.rafId);
+      clearTimerLoops();
+      updateTimerUI();
     }
 
-    function tickTimer(now) {
-      if (!state.timer.running) return;
-      const dt = now - state.timer.lastTick;
-      state.timer.lastTick = now;
-      state.timer.remainingMs -= dt;
-      if (state.timer.remainingMs <= 0) {
+    function checkAutoTimerProgress() {
+      if (!state.timer.running || state.timer.endAt === null) return false;
+      const rawRemaining = state.timer.endAt - Date.now();
+      state.timer.remainingMs = Math.max(0, rawRemaining);
+      if (rawRemaining <= 0) {
         shiftOneReel();
         state.timer.totalMs = computeIntervalMs();
         state.timer.remainingMs = state.timer.totalMs;
+        state.timer.endAt = Date.now() + state.timer.totalMs;
       }
       updateTimerUI();
+      return true;
+    }
+
+    function tickTimer() {
+      if (!checkAutoTimerProgress()) return;
       state.timer.rafId = requestAnimationFrame(tickTimer);
     }
 
@@ -2613,11 +2901,20 @@
       if (state.mode === "arc" && state.arc.length === 3) {
         combo["Part 1 (Seed)"] = `${state.arc[0].body.title} + ${state.arc[0].effort.title} + ${state.arc[0].space.title}`;
         combo["Part 2 (Shift)"] = `${state.arc[1].shape.title} + ${state.arc[1].effort.title} + ${state.arc[1].catalyst.title}`;
-        combo["Part 3 (Peak)"] = `${state.arc[2].body.title} + ${state.arc[2].effort.title} + ${state.arc[2].catalyst.title}`;
+        combo["Part 3 (Peak)"] = `${state.arc[2].body.title} + ${state.arc[2].effort.title} + ${state.arc[2].space.title} + ${state.arc[2].catalyst.title}`;
       } else {
-        REEL_META.forEach(m => {
-          if (state.reels[m.id].active && state.reels[m.id].item) combo[m.label] = state.reels[m.id].item.title;
+        getAllowedReelIds().forEach(id => {
+          const m = REEL_META.find(x => x.id === id);
+          if (state.reels[id].active && state.reels[id].item) combo[m.label] = state.reels[id].item.title;
         });
+        if (state.mode === "mismatch") {
+          if (state.mismatch.a.effort && state.mismatch.a.catalyst) {
+            combo["Partner A (Secret)"] = `${state.mismatch.a.effort.title} + ${state.mismatch.a.catalyst.title}`;
+          }
+          if (state.mismatch.b.effort && state.mismatch.b.catalyst) {
+            combo["Partner B (Secret)"] = `${state.mismatch.b.effort.title} + ${state.mismatch.b.catalyst.title}`;
+          }
+        }
       }
       state.sparks.unshift({
         id: Date.now(),
@@ -2767,9 +3064,16 @@
       const isArc = state.mode === "arc";
       const isPartner = (state.mode === "partner" || state.mode === "mismatch");
       const isFocus = state.focusOne && !isArc;
+      const allowedIds = getAllowedReelIds();
+      const allowedMeta = REEL_META.filter(m => allowedIds.includes(m.id));
       const grid = document.getElementById("reelsGrid");
       const synthBox = document.getElementById("synthesisBox");
       const focusBar = document.getElementById("focusBar");
+
+      document.getElementById("btnSpinAll").textContent = isArc ? "🎲 New 3-Part Arc" : "🎲 Spin Unlocked";
+      document.getElementById("btnShiftOne").style.display = isArc ? "none" : "";
+      document.getElementById("btnFlipAll").style.display = isArc ? "none" : "";
+      document.getElementById("btnUnlockAll").style.display = isArc ? "none" : "";
 
       grid.style.display = isArc ? "none" : "grid";
       grid.classList.toggle("focus-one", isFocus);
@@ -2777,10 +3081,12 @@
       synthBox.style.display = (isArc || isFocus) ? "none" : "flex";
 
       if (isFocus) {
+        if (!allowedIds.includes(state.focusReelId)) state.focusReelId = allowedIds[0];
         const tabsEl = document.getElementById("focusTabs");
         tabsEl.innerHTML =
           `<button class="focus-tab" data-focus-step="-1">← Prev</button>` +
-          REEL_META.map((m, idx) => {
+          allowedMeta.map(m => {
+            const idx = REEL_META.findIndex(x => x.id === m.id);
             const isActive = m.id === state.focusReelId;
             const lockedMark = state.reels[m.id].locked ? " 🔒" : "";
             return `<button class="focus-tab ${isActive ? "active" : ""}" data-focus-id="${m.id}">${idx + 1} · ${m.label}${lockedMark}</button>`;
@@ -2789,12 +3095,14 @@
       }
 
       if (!isArc) {
-        const displayMeta = isFocus ? REEL_META.filter(m => m.id === state.focusReelId) : REEL_META;
+        const displayMeta = isFocus ? allowedMeta.filter(m => m.id === state.focusReelId) : allowedMeta;
         grid.innerHTML = displayMeta.map(m => {
           const idx = REEL_META.findIndex(x => x.id === m.id);
           const r = state.reels[m.id];
           const item = r.item;
           const opp = item && item.oppositeId ? findItemById(m.id, item.oppositeId) : null;
+          const poolIds = new Set(getPool(m.id).map(x => x.id));
+          const displayOpp = opp && poolIds.has(opp.id) ? opp : null;
           const actionText = item ? (isPartner ? item.partner : item.solo) : "";
           const actionLabel = isPartner ? "Partner / WCS Cue" : "Solo / Choreo Cue";
 
@@ -2805,7 +3113,7 @@
                   <span class="reel-badge">${idx + 1} · ${m.label}</span>
                   <div class="reel-controls">
                     ${!isFocus ? `<button class="icon-btn" data-action="focus" data-reel="${m.id}" title="Focus on only ${m.label}">🎯</button>` : ""}
-                    <button class="icon-btn ${r.locked ? "locked-on" : ""}" data-action="lock" data-reel="${m.id}" title="Lock/Unlock (Key ${idx + 1})">
+                    <button class="icon-btn ${r.locked ? "locked-on" : ""}" data-action="lock" data-reel="${m.id}" title="Lock/Unlock (Key ${idx + 1})" ${!r.active ? "disabled" : ""}>
                       ${r.locked ? "🔒" : "🔓"}
                     </button>
                     <button class="icon-btn" data-action="spin" data-reel="${m.id}" title="Re-spin only ${m.label}">↻</button>
@@ -2827,7 +3135,7 @@
               </div>
               <div class="reel-footer">
                 <span>${r.locked ? "Locked" : (r.active ? m.subtitle : "Muted")}</span>
-                ${opp && r.active ? `<button class="flip-btn" data-action="flip" data-reel="${m.id}" title="Flip to ${opp.title}">⇄ ${opp.title.split(" ")[0]}</button>` : ""}
+                ${item && r.active ? `<button class="flip-btn" data-action="flip" data-reel="${m.id}" title="${displayOpp ? `Flip to ${displayOpp.title}` : "Flip to contrasting prompt"}">⇄ ${displayOpp ? shortFlipLabel(displayOpp.title) : "Contrast"}</button>` : ""}
               </div>
             </article>
           `;
@@ -2866,11 +3174,24 @@
 
     document.getElementById("btnSessionPause").addEventListener("click", () => {
       const s = state.session;
+      if (!s.active) return;
+      clearSessionLoops();
+      if (!s.paused && s.endAt !== null) {
+        s.remainingMs = Math.max(0, s.endAt - Date.now());
+        s.endAt = null;
+      }
       s.paused = !s.paused;
       document.getElementById("btnSessionPause").textContent = s.paused ? "▶ Resume" : "⏸ Pause";
-      if (!s.paused) { s.lastTick = performance.now(); s.rafId = requestAnimationFrame(tickSession); }
+      if (!s.paused) {
+        s.endAt = Date.now() + Math.max(100, s.remainingMs);
+        s.intervalId = setInterval(checkSessionProgress, 250);
+        s.rafId = requestAnimationFrame(tickSession);
+      }
     });
-    document.getElementById("btnSessionNext").addEventListener("click", () => launchSessionPhase(state.session.phaseIdx + 1));
+    document.getElementById("btnSessionNext").addEventListener("click", () => {
+      if (!state.session.active) return;
+      launchSessionPhase(state.session.phaseIdx + 1);
+    });
     document.getElementById("btnSessionStop").addEventListener("click", stopSession);
 
     document.getElementById("reelsGrid").addEventListener("click", (e) => {
@@ -2878,12 +3199,14 @@
       if (!btn) return;
       const reelId = btn.dataset.reel;
       const act = btn.dataset.action;
+      if (!getAllowedReelIds().includes(reelId)) return;
       if (act === "focus") {
         state.focusOne = true;
         state.focusReelId = reelId;
         state.reels[reelId].active = true;
         playChime("lock"); render();
       } else if (act === "lock") {
+        if (!state.reels[reelId].active) return;
         state.reels[reelId].locked = !state.reels[reelId].locked;
         playChime("lock"); render();
       } else if (act === "spin") {
@@ -2900,10 +3223,10 @@
     });
 
     document.getElementById("btnSpinAll").addEventListener("click", () => spinUnlocked(true));
-    document.getElementById("btnShiftOne").addEventListener("click", shiftOneReel);
-    document.getElementById("btnFlipAll").addEventListener("click", flipAll);
+    document.getElementById("btnShiftOne").addEventListener("click", () => shiftOneReel(false));
+    document.getElementById("btnFlipAll").addEventListener("click", () => flipAll(false));
     document.getElementById("btnUnlockAll").addEventListener("click", () => {
-      REEL_META.forEach(m => { state.reels[m.id].locked = false; state.reels[m.id].active = true; });
+      getAllowedReelIds().forEach(id => { state.reels[id].locked = false; state.reels[id].active = true; });
       playChime("lock"); render();
     });
     document.getElementById("btnRestart").addEventListener("click", restartStudio);
@@ -2920,9 +3243,10 @@
       const btn = e.target.closest("button[data-mode]");
       if (!btn) return;
       stopSession();
-      setMode(btn.dataset.mode);
+      const targetMode = btn.dataset.mode;
+      setMode(targetMode);
       if (state.mode === "arc") generatePhraseArc(true);
-      else spinUnlocked(true);
+      else spinUnlocked(true, { includeMismatch: false });
     });
 
     document.getElementById("scopeSelect").addEventListener("click", (e) => {
@@ -2934,7 +3258,14 @@
 
     ["A", "B"].forEach(k => {
       const key = k.toLowerCase();
-      const fn = () => { state.mismatch[key].revealed = !state.mismatch[key].revealed; playChime("lock"); renderMismatch(); };
+      const other = key === "a" ? "b" : "a";
+      const fn = () => {
+        const nextRevealed = !state.mismatch[key].revealed;
+        state.mismatch[key].revealed = nextRevealed;
+        if (nextRevealed) state.mismatch[other].revealed = false;
+        playChime("lock");
+        renderMismatch();
+      };
       document.getElementById(`btnToggle${k}`).addEventListener("click", fn);
       document.getElementById(`shield${k}`).addEventListener("click", fn);
     });
@@ -2966,15 +3297,25 @@
         group.querySelectorAll(".habit-chip").forEach(c => c.classList.toggle("selected", c.dataset.val === state.habits[key]));
         try { localStorage.setItem("movementCatalyst_habits", JSON.stringify(state.habits)); } catch (_) {}
         state.habitMode = Object.values(state.habits).some(Boolean);
+        persistHabitMode();
         render();
       });
     });
 
-    document.getElementById("btnToggleHabitMode").addEventListener("click", () => { state.habitMode = !state.habitMode; render(); });
+    document.getElementById("btnToggleHabitMode").addEventListener("click", () => {
+      if (!state.habitMode && !Object.values(state.habits).some(Boolean)) {
+        showToast("Pick at least one comfort habit above first");
+        return;
+      }
+      state.habitMode = !state.habitMode;
+      persistHabitMode();
+      render();
+    });
 
     // Timer controls
     document.getElementById("btnToggleTimer").addEventListener("click", () => {
       state.timer.visible = !state.timer.visible;
+      if (!state.timer.visible) pauseAutoTimer();
       document.getElementById("timerStrip").classList.toggle("visible", state.timer.visible);
       document.getElementById("btnToggleTimer").classList.toggle("badge-on", state.timer.visible);
       resetTimer();
@@ -2987,20 +3328,33 @@
       document.getElementById("bpmControls").style.display = e.target.value.startsWith("counts") ? "flex" : "none";
       resetTimer();
     });
-    document.getElementById("bpmInput").addEventListener("input", (e) => {
+    const bpmInputEl = document.getElementById("bpmInput");
+    bpmInputEl.addEventListener("input", (e) => {
       state.timer.bpm = Math.max(50, Math.min(200, Number(e.target.value) || 102));
       resetTimer();
     });
+    bpmInputEl.addEventListener("change", (e) => {
+      e.target.value = state.timer.bpm;
+    });
+    bpmInputEl.addEventListener("blur", (e) => {
+      e.target.value = state.timer.bpm;
+    });
     document.getElementById("btnTapTempo").addEventListener("click", () => {
       const now = performance.now();
-      state.timer.taps = state.timer.taps.filter(t => now - t < 2500);
-      state.timer.taps.push(now);
+      state.timer.taps = state.timer.taps.filter(t => now - t < 1800);
+      const last = state.timer.taps[state.timer.taps.length - 1];
+      if (!last || now - last >= 220) {
+        state.timer.taps.push(now);
+      }
       if (state.timer.taps.length >= 2) {
         const intervals = [];
         for (let i = 1; i < state.timer.taps.length; i++) intervals.push(state.timer.taps[i] - state.timer.taps[i - 1]);
-        const bpm = Math.max(50, Math.min(200, Math.round(60000 / (intervals.reduce((a, b) => a + b, 0) / intervals.length))));
+        intervals.sort((a, b) => a - b);
+        const mid = Math.floor(intervals.length / 2);
+        const med = intervals.length % 2 === 1 ? intervals[mid] : (intervals[mid - 1] + intervals[mid]) / 2;
+        const bpm = Math.max(50, Math.min(200, Math.round(60000 / med)));
         state.timer.bpm = bpm;
-        document.getElementById("bpmInput").value = bpm;
+        bpmInputEl.value = bpm;
         resetTimer();
       }
       playChime("lock");
@@ -3013,35 +3367,74 @@
       btn.textContent = "✓ Saved!";
       setTimeout(() => { btn.textContent = "✦ Save Spark"; }, 1100);
     });
-    document.getElementById("btnSaveSparkNow").addEventListener("click", () => {
-      const input = document.getElementById("sparkNoteInput");
-      saveSpark(input.value);
-      input.value = "";
+    const sparkNoteInputEl = document.getElementById("sparkNoteInput");
+    function saveSparkFromInput() {
+      saveSpark(sparkNoteInputEl.value);
+      sparkNoteInputEl.value = "";
+    }
+    document.getElementById("btnSaveSparkNow").addEventListener("click", saveSparkFromInput);
+    sparkNoteInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveSparkFromInput();
+      }
     });
     document.getElementById("btnExportSparks").addEventListener("click", exportSparksMarkdown);
-    document.getElementById("btnClearSparks").addEventListener("click", () => {
+
+    let clearSparksConfirmTimer = null;
+    const btnClearSparksEl = document.getElementById("btnClearSparks");
+    btnClearSparksEl.addEventListener("click", () => {
       if (!state.sparks.length) return;
+      if (btnClearSparksEl.dataset.confirm !== "1") {
+        btnClearSparksEl.dataset.confirm = "1";
+        btnClearSparksEl.textContent = "Tap Again to Clear";
+        clearTimeout(clearSparksConfirmTimer);
+        clearSparksConfirmTimer = setTimeout(() => {
+          btnClearSparksEl.dataset.confirm = "0";
+          btnClearSparksEl.textContent = "Clear All";
+        }, 3000);
+        return;
+      }
+      clearTimeout(clearSparksConfirmTimer);
+      btnClearSparksEl.dataset.confirm = "0";
+      btnClearSparksEl.textContent = "Clear All";
       state.sparks = [];
       try { localStorage.removeItem("movementCatalyst_sparks"); localStorage.removeItem("slotShift_sparks"); } catch (_) {}
       renderSparks();
+      showToast("Cleared all saved sparks");
     });
 
-    document.getElementById("btnCopySynthesis").addEventListener("click", () => {
-      navigator.clipboard?.writeText(document.getElementById("synthesisPrompt").textContent);
+    document.getElementById("btnCopySynthesis").addEventListener("click", async () => {
+      const text = document.getElementById("synthesisPrompt").textContent;
       const b = document.getElementById("btnCopySynthesis");
-      b.textContent = "✓ Copied";
-      setTimeout(() => { b.textContent = "📋 Copy"; }, 1100);
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (_) {}
+      if (!ok) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (_) {}
+      }
+      if (ok) {
+        b.textContent = "✓ Copied";
+        setTimeout(() => { b.textContent = "📋 Copy"; }, 1100);
+      } else {
+        showToast("Copy blocked in this browser — select and copy text manually");
+      }
     });
 
-    document.getElementById("btnFocusOne").addEventListener("click", () => {
-      if (state.mode === "arc") setMode("solo");
-      state.focusOne = !state.focusOne;
-      if (state.focusOne) {
-        state.reels[state.focusReelId].active = true;
-        if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
-      }
-      playChime("lock"); render();
-    });
+    document.getElementById("btnFocusOne").addEventListener("click", toggleFocusOne);
     document.getElementById("btnFocusExit").addEventListener("click", () => {
       state.focusOne = false; playChime("lock"); render();
     });
@@ -3052,7 +3445,7 @@
       if (!btn) return;
       if (btn.dataset.focusStep) {
         stepFocusReel(Number(btn.dataset.focusStep));
-      } else if (btn.dataset.focusId) {
+      } else if (btn.dataset.focusId && getAllowedReelIds().includes(btn.dataset.focusId)) {
         state.focusReelId = btn.dataset.focusId;
         state.reels[state.focusReelId].active = true;
         if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
@@ -3075,23 +3468,39 @@
     document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
     window.addEventListener("keydown", (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT") return;
-      if (e.code === "Space") { e.preventDefault(); spinUnlocked(true); }
-      else if (["1", "2", "3", "4", "5"].includes(e.key)) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" || e.target.isContentEditable) return;
+      if (e.code === "Space") {
+        if (e.target.closest && e.target.closest("button, a")) return;
+        e.preventDefault();
+        spinUnlocked(true);
+      } else if (["1", "2", "3", "4", "5"].includes(e.key)) {
+        if (state.mode === "arc") return;
         const id = REEL_META[Number(e.key) - 1].id;
+        if (!getAllowedReelIds().includes(id) || !state.reels[id].active) return;
         state.reels[id].locked = !state.reels[id].locked;
         playChime("lock"); render();
-      } else if (e.key.toLowerCase() === "m") { shiftOneReel(); }
-      else if (e.key.toLowerCase() === "o") {
-        if (state.mode === "arc") setMode("solo");
-        state.focusOne = !state.focusOne; playChime("lock"); render();
+      } else if (e.key.toLowerCase() === "m") {
+        if (state.mode === "arc") return;
+        shiftOneReel(false);
+      } else if (e.key.toLowerCase() === "o") {
+        toggleFocusOne();
       } else if (state.focusOne && e.key === "ArrowRight") { stepFocusReel(1); }
       else if (state.focusOne && e.key === "ArrowLeft") { stepFocusReel(-1); }
-      else if (e.key.toLowerCase() === "f") { flipAll(); }
-      else if (e.key.toLowerCase() === "r") { restartStudio(); }
+      else if (e.key.toLowerCase() === "f") {
+        if (state.mode === "arc") return;
+        flipAll(false);
+      } else if (e.key.toLowerCase() === "r") { restartStudio(); }
       else if (e.key.toLowerCase() === "e") { state.showExplain = !state.showExplain; render(); }
       else if (e.key.toLowerCase() === "v") { state.floorMode = !state.floorMode; render(); }
-      else if (e.key.toLowerCase() === "s") { saveSpark(""); }
+      else if (e.key.toLowerCase() === "s") { saveSpark(""); showToast("Saved Spark!"); }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        if (state.session.active && !state.session.paused) checkSessionProgress();
+        if (state.timer.running) checkAutoTimerProgress();
+      }
     });
 
     // Initial spin

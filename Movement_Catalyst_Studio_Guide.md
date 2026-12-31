@@ -36,8 +36,12 @@ Walk onto the floor, click one button, and start moving within 2 seconds:
 | Key | Action |
 | --- | --- |
 | `Space` | Spin all unlocked reels (or generate new 3-Part Arc) |
+| `O` | Toggle Single-Card Focus Mode |
+| `←` / `→` | Step to previous / next card in Focus Mode |
 | `1` – `5` | Lock / unlock Reels 1–5 |
 | `M` | Shift 1 unlocked reel |
 | `F` | Polarity Flip |
+| `R` | Restart / Refresh studio |
+| `E` | Show / hide inline concept explanations |
 | `V` | Toggle Floor View |
 | `S` | Save current combo to Sparks log |
