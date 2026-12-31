@@ -1,4 +1,4 @@
-const CACHE_NAME = "movement-catalyst-v1";
+const CACHE_NAME = "movement-catalyst-v2-2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -22,7 +22,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first with offline cache fallback so updates arrive immediately when online
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(

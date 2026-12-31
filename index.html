@@ -75,7 +75,6 @@
       padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
     }
 
-    /* Header */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -116,7 +115,6 @@
       gap: 7px;
     }
 
-    /* Buttons */
     button {
       font-family: inherit;
       cursor: pointer;
@@ -159,6 +157,14 @@
       border-color: var(--catalyst-c);
       background: var(--catalyst-bg);
       color: var(--text);
+    }
+
+    button.restart-btn {
+      border-color: color-mix(in srgb, var(--body-c) 45%, var(--border));
+    }
+    button.restart-btn:hover {
+      border-color: var(--body-c);
+      background: var(--body-bg);
     }
 
     /* Instant 1-Tap Quick-Launch Bar */
@@ -225,14 +231,8 @@
       color: var(--effort-c);
       font-weight: 700;
     }
-    .session-phase {
-      font-size: 0.96rem;
-      font-weight: 700;
-    }
-    .session-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
+    .session-phase { font-size: 0.96rem; font-weight: 700; }
+    .session-sub { font-size: 0.82rem; color: var(--text-muted); }
 
     /* Control Deck */
     .control-bar {
@@ -562,11 +562,8 @@
     }
     .flip-btn:hover { color: var(--text); border-color: var(--reel-color); }
 
-    /* 3-Part Choreographic Phrase Architect Panel */
-    .arc-panel {
-      display: none;
-      margin-bottom: 18px;
-    }
+    /* 3-Part Choreographic Phrase Architect */
+    .arc-panel { display: none; margin-bottom: 18px; }
     .arc-panel.visible { display: block; }
 
     .arc-header {
@@ -577,10 +574,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .arc-header h2 {
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-    }
+    .arc-header h2 { font-family: var(--font-serif); font-size: 1.3rem; }
 
     .arc-grid {
       display: grid;
@@ -599,7 +593,6 @@
       flex-direction: column;
       gap: 10px;
     }
-
     .arc-beat-tag {
       font-size: 0.73rem;
       text-transform: uppercase;
@@ -607,13 +600,7 @@
       font-weight: 700;
       color: var(--effort-c);
     }
-
-    .arc-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .arc-rows { display: flex; flex-direction: column; gap: 8px; }
     .arc-row {
       background: var(--bg-elev);
       border-radius: 9px;
@@ -628,15 +615,8 @@
       color: var(--row-c);
       font-weight: 700;
     }
-    .arc-row strong {
-      display: block;
-      font-size: 0.98rem;
-      margin: 1px 0 2px;
-    }
-    .arc-row span {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
+    .arc-row strong { display: block; font-size: 0.98rem; margin: 1px 0 2px; }
+    .arc-row span { font-size: 0.82rem; color: var(--text-muted); }
 
     /* Secret Mismatch Partner View */
     .mismatch-panel {
@@ -658,7 +638,6 @@
       flex-direction: column;
       gap: 12px;
     }
-
     .partner-card h3 {
       font-family: var(--font-serif);
       font-size: 1.2rem;
@@ -666,7 +645,6 @@
       align-items: center;
       justify-content: space-between;
     }
-
     .secret-shield {
       background: var(--bg-elev);
       border: 1px dashed var(--border-strong);
@@ -677,13 +655,7 @@
       cursor: pointer;
     }
     .secret-shield:hover { border-color: var(--catalyst-c); color: var(--text); }
-
-    .partner-prompt-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .partner-prompt-list { display: flex; flex-direction: column; gap: 10px; }
     .mini-slot {
       background: var(--bg-elev);
       border-radius: 10px;
@@ -739,17 +711,13 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .drawer-head h2 {
-      font-family: var(--font-serif);
-      font-size: 1.25rem;
-    }
+    .drawer-head h2 { font-family: var(--font-serif); font-size: 1.25rem; }
 
     .habit-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
-
     .habit-box {
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -773,12 +741,7 @@
     }
 
     /* Sparks Journal */
-    .spark-input-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .spark-input-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .spark-input-row input {
       flex: 1 1 260px;
       background: var(--bg-elev);
@@ -789,15 +752,7 @@
       font-size: 0.88rem;
       font-family: inherit;
     }
-
-    .sparks-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 360px;
-      overflow-y: auto;
-    }
-
+    .sparks-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
     .spark-item {
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -808,7 +763,6 @@
       gap: 12px;
       align-items: flex-start;
     }
-
     .spark-meta { font-size: 0.74rem; color: var(--text-dim); margin-bottom: 4px; }
     .spark-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
     .spark-tag {
@@ -821,40 +775,87 @@
     .spark-note { font-size: 0.86rem; color: var(--text-muted); font-style: italic; }
 
     /* Reference View */
-    .ref-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
     .ref-card {
       background: var(--bg-elev);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 14px;
     }
-    .ref-card h3 {
-      font-size: 0.88rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      margin-bottom: 8px;
-    }
-    .ref-card ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
+    .ref-card h3 { font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+    .ref-card ul { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: var(--text-muted); }
     .ref-card li strong { color: var(--text); }
 
-    /* FLOOR VIEW (Big-screen across-the-studio readability) */
+    /* SINGLE-CARD FOCUS MODE (One option at a time) */
+    .focus-bar {
+      display: none;
+      background: linear-gradient(135deg, rgba(91, 141, 239, 0.11), rgba(176, 124, 224, 0.11));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .focus-bar.visible { display: flex; }
+
+    .focus-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .focus-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--effort-c);
+      font-weight: 700;
+    }
+
+    .focus-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .focus-tab {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .focus-tab.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .reels-grid.focus-one {
+      grid-template-columns: minmax(0, 700px);
+      justify-content: center;
+    }
+    .reels-grid.focus-one .reel-card {
+      min-height: 340px;
+      padding: 24px 26px;
+      gap: 14px;
+    }
+    .reels-grid.focus-one .prompt-title { font-size: 1.85rem; }
+    .reels-grid.focus-one .prompt-explain { font-size: 0.93rem; padding: 11px 13px; }
+    .reels-grid.focus-one .prompt-cue { font-size: 0.98rem; }
+    .reels-grid.focus-one .prompt-action-box { font-size: 0.95rem; padding: 12px 14px; }
+
+    /* FLOOR VIEW */
     body.floor-mode .quick-launch,
     body.floor-mode .control-bar,
     body.floor-mode .kbd-hint,
-    body.floor-mode .brand .subtitle {
-      display: none !important;
-    }
+    body.floor-mode .brand .subtitle { display: none !important; }
     body.floor-mode .app { max-width: 1640px; padding-top: 12px; }
     body.floor-mode .reel-card { min-height: 360px; padding: 20px; }
     body.floor-mode .prompt-title { font-size: 1.85rem; }
@@ -862,12 +863,7 @@
     body.floor-mode .prompt-action-box { font-size: 0.96rem; padding: 12px 14px; }
     body.floor-mode .synthesis-text p { font-size: 1.15rem; }
 
-    .kbd-hint {
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--text-dim);
-      margin-top: 8px;
-    }
+    .kbd-hint { text-align: center; font-size: 0.76rem; color: var(--text-dim); margin-top: 8px; }
     kbd {
       background: var(--bg-elev);
       border: 1px solid var(--border);
@@ -895,6 +891,7 @@
         <span class="subtitle">Pro Laban / Bartenieff Creative Studio</span>
       </div>
       <div class="header-actions">
+        <button id="btnFocusOne" title="Focus on one movement card at a time to reduce overwhelm (Key O)">🎯 Focus 1 Card</button>
         <button id="btnExplainToggle" class="badge-on" title="Show/hide brief concept explanations inside every card (Key E)">ⓘ Explain: On</button>
         <button id="btnFloorMode" title="Expand cards for reading from across the studio floor (Key V)">⛶ Floor View</button>
         <button id="btnHabitDrawer" title="Bias spins away from your default movement habits">🧭 Habit-Breaker <span id="habitStatus"></span></button>
@@ -906,7 +903,7 @@
       </div>
     </header>
 
-    <!-- 1-Tap Instant Sessions (Zero Prep Time) -->
+    <!-- 1-Tap Instant Sessions -->
     <div class="quick-launch">
       <span class="quick-label">⚡ 1-Tap Studio Launch</span>
       <button class="preset-btn" data-preset="warmup5">⚡ 5-Min Pro Warm-Up</button>
@@ -946,7 +943,7 @@
       <div class="control-group">
         <span class="group-label">Deck Scope</span>
         <div class="segmented" id="scopeSelect">
-          <button data-scope="all" class="active" title="All 100+ prompts: Full BESS, States, Drives, BMC, Phrasing, Time Map &amp; Anatomy of Art">Full Pro Mix</button>
+          <button data-scope="all" class="active" title="All 91 prompts: Full BESS, States, Drives, BMC, Phrasing, Time Map &amp; Anatomy of Art">Full Pro Mix</button>
           <button data-scope="bess" title="Pure Laban/Bartenieff core: BESS + Efforts + States + Drives">Pure BESS</button>
           <button data-scope="deep" title="Strictly advanced territory: States, Drives, Carving, Cube Diagonals, BMC &amp; Beller Disruptors">Deep Lab Only</button>
         </div>
@@ -1048,7 +1045,7 @@
       <div class="sparks-list" id="sparksList"></div>
     </section>
 
-    <!-- Printable Quick Reference Drawer -->
+    <!-- Reference Drawer -->
     <section class="drawer" id="refDrawer">
       <div class="drawer-head">
         <h2>📖 Pro Reference — BESS, Phrasing, Drives &amp; Time Map</h2>
@@ -1092,13 +1089,14 @@
       </div>
     </section>
 
-    <!-- Primary Action Bar -->
+    <!-- Primary Action Bar (with new Restart / Refresh button!) -->
     <div class="action-bar">
       <div class="main-spins">
         <button class="primary" id="btnSpinAll">🎲 Spin Unlocked</button>
         <button id="btnShiftOne" title="Keep momentum — mutate just ONE unlocked reel (Key M)">⚡ Shift 1 Reel</button>
         <button id="btnFlipAll" title="Invert Effort/Space/Shape polarities (Key F)">⇄ Polarity Flip</button>
-        <button id="btnUnlockAll">🔓 Unlock All</button>
+        <button id="btnUnlockAll" title="Unlock &amp; show all 5 reels">🔓 Unlock All</button>
+        <button id="btnRestart" class="restart-btn" title="Stop timers/sessions, reset all 5 reels, and roll a fresh start (Key R)">↺ Restart / Refresh</button>
       </div>
       <div class="main-spins">
         <button id="btnQuickSpark">✦ Save Spark</button>
@@ -1137,6 +1135,22 @@
       </div>
     </div>
 
+    <!-- Single-Card Focus Bar (One option at a time) -->
+    <section class="focus-bar" id="focusBar">
+      <div class="focus-top">
+        <div>
+          <span class="focus-title">🎯 Single-Card Focus Mode</span>
+          <span style="font-size:0.83rem; color:var(--text-muted); margin-left:8px;">Explore one concept cleanly at a time—step through or spin just this card.</span>
+        </div>
+        <div class="control-group">
+          <button id="btnFocusSpin" class="primary" style="padding:7px 14px; font-size:0.83rem;">🎲 New Prompt</button>
+          <button id="btnFocusRandom" title="Pick a random category and fresh prompt">✨ Surprise 1</button>
+          <button id="btnFocusExit">✕ Show All 5</button>
+        </div>
+      </div>
+      <div class="focus-tabs" id="focusTabs"></div>
+    </section>
+
     <!-- 5 Reels -->
     <main class="reels-grid" id="reelsGrid"></main>
 
@@ -1150,16 +1164,11 @@
     </section>
 
     <div class="kbd-hint">
-      Shortcuts: <kbd>Space</kbd> Spin · <kbd>1</kbd>–<kbd>5</kbd> Lock Reel · <kbd>M</kbd> Shift 1 Reel · <kbd>F</kbd> Polarity Flip · <kbd>V</kbd> Floor View · <kbd>S</kbd> Save Spark
+      Shortcuts: <kbd>Space</kbd> Spin · <kbd>O</kbd> Focus 1 Card · <kbd>←</kbd>/<kbd>→</kbd> Step Card · <kbd>1</kbd>–<kbd>5</kbd> Lock Reel · <kbd>M</kbd> Shift 1 Reel · <kbd>F</kbd> Polarity Flip · <kbd>R</kbd> Restart · <kbd>E</kbd> Explain · <kbd>V</kbd> Floor View · <kbd>S</kbd> Save Spark
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // PRO LABAN / BARTENIEFF / SOMATIC / ANATOMY OF ART LIBRARY (98 Prompts)
-    // scope flags: core (pure BESS), deep (advanced/non-basic), extra (Beller/BMC/TimeMap)
-    // =========================================================================
-
     const REEL_META = [
       { id: "body", label: "Body", subtitle: "Bartenieff & Somatics" },
       { id: "effort", label: "Effort", subtitle: "Dynamics & Phrasing" },
@@ -1921,7 +1930,6 @@
       ]
     };
 
-    // Crisp plain-English explanations for every prompt (displayed right inside each card/reel)
     const EXPLAIN = {
       // BODY
       "b-breath": "The foundational Bartenieff pattern: cellular and lung respiration that supports inner core volume (Shape Flow) and organic timing.",
@@ -2026,11 +2034,13 @@
     };
 
     // =========================================================================
-    // STATE + SMART NO-REPEAT BAG
+    // STATE
     // =========================================================================
     const state = {
       mode: "solo",       // solo | partner | mismatch | arc
       scope: "all",       // all | bess | deep
+      focusOne: false,    // true = calm single-card spotlight mode
+      focusReelId: "effort",
       floorMode: false,
       showExplain: true,
       soundOn: true,
@@ -2146,7 +2156,6 @@
       let pool = getPool(reelId);
       const recent = state.recentIds[reelId];
 
-      // Filter out recently drawn items until 70% of the pool has been seen
       let fresh = pool.filter(x => x.id !== avoidId && !recent.includes(x.id));
       if (fresh.length === 0) {
         state.recentIds[reelId] = avoidId ? [avoidId] : [];
@@ -2159,9 +2168,7 @@
         if (state.habitMode && item.traits) {
           for (const [k, defVal] of Object.entries(state.habits)) {
             if (!defVal) continue;
-            if (item.traits[k]) {
-              w *= (item.traits[k] === defVal) ? 0.2 : 2.5;
-            }
+            if (item.traits[k]) w *= (item.traits[k] === defVal) ? 0.2 : 2.5;
           }
         }
         return Math.max(1, w);
@@ -2186,7 +2193,7 @@
     }
 
     // =========================================================================
-    // SPINNING & PHRASE ARCHITECT
+    // SPINNING, RESTART & PHRASE ARCHITECT
     // =========================================================================
     function spinReel(reelId, animate = true) {
       const r = state.reels[reelId];
@@ -2200,16 +2207,69 @@
         generatePhraseArc(sound);
         return;
       }
+      if (state.focusOne) {
+        state.reels[state.focusReelId].active = true;
+        state.reels[state.focusReelId].locked = false;
+        spinReel(state.focusReelId, true);
+        if (sound) playChime("spin");
+        render();
+        return;
+      }
       REEL_META.forEach(m => spinReel(m.id, true));
       if (state.mode === "mismatch") spinMismatch();
       if (sound) playChime("spin");
       render();
     }
 
+    function stepFocusReel(delta) {
+      const idx = REEL_META.findIndex(m => m.id === state.focusReelId);
+      const next = (idx + delta + REEL_META.length) % REEL_META.length;
+      state.focusReelId = REEL_META[next].id;
+      state.reels[state.focusReelId].active = true;
+      if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
+      playChime("lock");
+      render();
+    }
+
+    function surpriseSingleFocus() {
+      const choice = REEL_META[Math.floor(Math.random() * REEL_META.length)].id;
+      state.focusOne = true;
+      state.focusReelId = choice;
+      state.reels[choice].active = true;
+      state.reels[choice].locked = false;
+      spinReel(choice, true);
+      playChime("shift");
+      render();
+    }
+
+    function restartStudio() {
+      stopSession();
+      pauseAutoTimer();
+      state.timer.visible = false;
+      document.getElementById("timerStrip").classList.remove("visible");
+      document.getElementById("btnToggleTimer").classList.remove("badge-on");
+      resetTimer();
+
+      // Close open drawers
+      ["habitDrawer", "sparksDrawer", "refDrawer"].forEach(d => {
+        document.getElementById(d).classList.remove("visible");
+      });
+
+      // Reset recent history, unlock & reactivate all 5 reels, restore clean solo/partner board
+      state.focusOne = false;
+      REEL_META.forEach(m => {
+        state.recentIds[m.id] = [];
+        state.reels[m.id].locked = false;
+        state.reels[m.id].active = true;
+      });
+      if (state.mode === "arc" || state.mode === "mismatch") {
+        setMode("solo");
+      }
+      spinUnlocked(true);
+    }
+
     function shiftOneReel() {
-      const candidates = REEL_META.map(m => m.id).filter(
-        id => state.reels[id].active && !state.reels[id].locked
-      );
+      const candidates = REEL_META.map(m => m.id).filter(id => state.reels[id].active && !state.reels[id].locked);
       if (candidates.length === 0) return;
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
       spinReel(chosen, true);
@@ -2295,7 +2355,7 @@
     }
 
     // =========================================================================
-    // 1-TAP INSTANT STUDIO SESSIONS (Zero Prep!)
+    // 1-TAP INSTANT STUDIO SESSIONS
     // =========================================================================
     const PRESETS = {
       warmup5: {
@@ -2306,38 +2366,25 @@
             name: "1/4 · Somatic Grounding",
             sub: "Wake up connectivity & breath — Body + Space active.",
             durationSec: 75,
-            run: () => {
-              setReelsActive(["body", "space"], true);
-              spinUnlocked(false);
-            }
+            run: () => { setReelsActive(["body", "space"], true); spinUnlocked(false); }
           },
           {
             name: "2/4 · Dynamic Effort Layer",
             sub: "Keep your grounding — Effort + Shape join in.",
             durationSec: 75,
-            run: () => {
-              state.reels.body.locked = true;
-              setReelsActive(["body", "effort", "shape", "space"], false);
-              spinReel("effort", true); spinReel("shape", true);
-            }
+            run: () => { state.reels.body.locked = true; setReelsActive(["body", "effort", "shape", "space"], false); spinReel("effort", true); spinReel("shape", true); }
           },
           {
             name: "3/4 · Polarity Flip",
             sub: "Invert Effort & Space polarities right in motion!",
             durationSec: 75,
-            run: () => {
-              state.reels.body.locked = false;
-              flipAll();
-            }
+            run: () => { state.reels.body.locked = false; flipAll(); }
           },
           {
             name: "4/4 · Full Integration + Catalyst",
             sub: "All 5 reels live — synthesize your warm-up into one fluid solo.",
             durationSec: 75,
-            run: () => {
-              setReelsActive(["body", "effort", "shape", "space", "catalyst"], false);
-              spinReel("catalyst", true);
-            }
+            run: () => { setReelsActive(["body", "effort", "shape", "space", "catalyst"], false); spinReel("catalyst", true); }
           }
         ]
       },
@@ -2349,20 +2396,13 @@
             name: "1/5 · Defamiliarize Seed",
             sub: "Start lean with Effort + Space (Deep Lab territory).",
             durationSec: 120,
-            run: () => {
-              setScope("deep");
-              setReelsActive(["effort", "space"], true);
-              spinUnlocked(false);
-            }
+            run: () => { setScope("deep"); setReelsActive(["effort", "space"], true); spinUnlocked(false); }
           },
           {
             name: "2/5 · Layer Body & Shape",
             sub: "Lock what sparks — Body & Shape enter to challenge alignment.",
             durationSec: 120,
-            run: () => {
-              setReelsActive(["body", "effort", "shape", "space"], false);
-              spinReel("body", true); spinReel("shape", true);
-            }
+            run: () => { setReelsActive(["body", "effort", "shape", "space"], false); spinReel("body", true); spinReel("shape", true); }
           },
           {
             name: "3/5 · Single-Variable Shift",
@@ -2374,11 +2414,7 @@
             name: "4/5 · Disruptor Drop",
             sub: "Catalyst enters — Time Map or Anatomy of Art disruption!",
             durationSec: 120,
-            run: () => {
-              state.reels.catalyst.active = true;
-              state.reels.catalyst.locked = false;
-              spinReel("catalyst", true);
-            }
+            run: () => { state.reels.catalyst.active = true; state.reels.catalyst.locked = false; spinReel("catalyst", true); }
           },
           {
             name: "5/5 · Polarity Flip & Harvest",
@@ -2449,7 +2485,6 @@
         setMode("partner");
         setReelsActive(["body", "effort", "shape", "space", "catalyst"], true);
         spinUnlocked(true);
-        // Open and immediately start the 32-count Auto-Shift timer
         state.timer.visible = true;
         state.timer.intervalMode = "counts32";
         document.getElementById("intervalMode").value = "counts32";
@@ -2461,7 +2496,6 @@
         return;
       }
 
-      // Timed multi-phase session (5-min Warm-Up or 10-min Habit Breaker)
       setMode(preset.mode);
       state.session.active = true;
       state.session.presetId = presetId;
@@ -2582,20 +2616,17 @@
         combo["Part 3 (Peak)"] = `${state.arc[2].body.title} + ${state.arc[2].effort.title} + ${state.arc[2].catalyst.title}`;
       } else {
         REEL_META.forEach(m => {
-          if (state.reels[m.id].active && state.reels[m.id].item) {
-            combo[m.label] = state.reels[m.id].item.title;
-          }
+          if (state.reels[m.id].active && state.reels[m.id].item) combo[m.label] = state.reels[m.id].item.title;
         });
       }
-      const entry = {
+      state.sparks.unshift({
         id: Date.now(),
         timestamp: new Date().toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
         mode: state.mode,
         scope: state.scope,
         combo,
         note: note.trim()
-      };
-      state.sparks.unshift(entry);
+      });
       try { localStorage.setItem("movementCatalyst_sparks", JSON.stringify(state.sparks)); } catch (_) {}
       playChime("lock");
       renderSparks();
@@ -2674,8 +2705,7 @@
       panel.classList.toggle("visible", show);
       if (!show) return;
 
-      const grid = document.getElementById("arcGrid");
-      grid.innerHTML = state.arc.map(part => {
+      document.getElementById("arcGrid").innerHTML = state.arc.map(part => {
         const rows = [];
         if (part.body) rows.push({ lbl: "Body", c: "var(--body-c)", item: part.body });
         if (part.shape) rows.push({ lbl: "Shape", c: "var(--shape-c)", item: part.shape });
@@ -2736,14 +2766,32 @@
     function render() {
       const isArc = state.mode === "arc";
       const isPartner = (state.mode === "partner" || state.mode === "mismatch");
+      const isFocus = state.focusOne && !isArc;
       const grid = document.getElementById("reelsGrid");
       const synthBox = document.getElementById("synthesisBox");
+      const focusBar = document.getElementById("focusBar");
 
       grid.style.display = isArc ? "none" : "grid";
-      synthBox.style.display = isArc ? "none" : "flex";
+      grid.classList.toggle("focus-one", isFocus);
+      focusBar.classList.toggle("visible", isFocus);
+      synthBox.style.display = (isArc || isFocus) ? "none" : "flex";
+
+      if (isFocus) {
+        const tabsEl = document.getElementById("focusTabs");
+        tabsEl.innerHTML =
+          `<button class="focus-tab" data-focus-step="-1">← Prev</button>` +
+          REEL_META.map((m, idx) => {
+            const isActive = m.id === state.focusReelId;
+            const lockedMark = state.reels[m.id].locked ? " 🔒" : "";
+            return `<button class="focus-tab ${isActive ? "active" : ""}" data-focus-id="${m.id}">${idx + 1} · ${m.label}${lockedMark}</button>`;
+          }).join("") +
+          `<button class="focus-tab" data-focus-step="1">Next →</button>`;
+      }
 
       if (!isArc) {
-        grid.innerHTML = REEL_META.map((m, idx) => {
+        const displayMeta = isFocus ? REEL_META.filter(m => m.id === state.focusReelId) : REEL_META;
+        grid.innerHTML = displayMeta.map(m => {
+          const idx = REEL_META.findIndex(x => x.id === m.id);
           const r = state.reels[m.id];
           const item = r.item;
           const opp = item && item.oppositeId ? findItemById(m.id, item.oppositeId) : null;
@@ -2756,13 +2804,12 @@
                 <div class="reel-header">
                   <span class="reel-badge">${idx + 1} · ${m.label}</span>
                   <div class="reel-controls">
+                    ${!isFocus ? `<button class="icon-btn" data-action="focus" data-reel="${m.id}" title="Focus on only ${m.label}">🎯</button>` : ""}
                     <button class="icon-btn ${r.locked ? "locked-on" : ""}" data-action="lock" data-reel="${m.id}" title="Lock/Unlock (Key ${idx + 1})">
                       ${r.locked ? "🔒" : "🔓"}
                     </button>
                     <button class="icon-btn" data-action="spin" data-reel="${m.id}" title="Re-spin only ${m.label}">↻</button>
-                    <button class="icon-btn" data-action="toggle" data-reel="${m.id}" title="${r.active ? "Mute" : "Activate"} ${m.label}">
-                      ${r.active ? "●" : "○"}
-                    </button>
+                    ${!isFocus ? `<button class="icon-btn" data-action="toggle" data-reel="${m.id}" title="${r.active ? "Mute" : "Activate"} ${m.label}">${r.active ? "●" : "○"}</button>` : ""}
                   </div>
                 </div>
                 <div class="reel-body" style="margin-top:11px;">
@@ -2785,10 +2832,12 @@
             </article>
           `;
         }).join("");
-        document.getElementById("synthesisPrompt").innerHTML = buildSynthesisText();
+        if (!isFocus) document.getElementById("synthesisPrompt").innerHTML = buildSynthesisText();
       }
 
-      // Habit badge
+      document.getElementById("btnFocusOne").classList.toggle("badge-on", isFocus);
+      document.getElementById("btnFocusOne").textContent = isFocus ? "✕ Show All 5" : "🎯 Focus 1 Card";
+
       const hBtn = document.getElementById("btnHabitDrawer");
       const hToggle = document.getElementById("btnToggleHabitMode");
       hBtn.classList.toggle("badge-on", state.habitMode);
@@ -2796,7 +2845,6 @@
       hToggle.textContent = state.habitMode ? "Habit-Breaker: ON" : "Enable Habit-Breaker";
       hToggle.classList.toggle("active-pill", state.habitMode);
 
-      // Floor mode & explanations toggle
       document.body.classList.toggle("floor-mode", state.floorMode);
       document.body.classList.toggle("hide-explain", !state.showExplain);
       document.getElementById("btnExplainToggle").classList.toggle("badge-on", state.showExplain);
@@ -2830,7 +2878,12 @@
       if (!btn) return;
       const reelId = btn.dataset.reel;
       const act = btn.dataset.action;
-      if (act === "lock") {
+      if (act === "focus") {
+        state.focusOne = true;
+        state.focusReelId = reelId;
+        state.reels[reelId].active = true;
+        playChime("lock"); render();
+      } else if (act === "lock") {
         state.reels[reelId].locked = !state.reels[reelId].locked;
         playChime("lock"); render();
       } else if (act === "spin") {
@@ -2853,6 +2906,7 @@
       REEL_META.forEach(m => { state.reels[m.id].locked = false; state.reels[m.id].active = true; });
       playChime("lock"); render();
     });
+    document.getElementById("btnRestart").addEventListener("click", restartStudio);
 
     document.getElementById("btnRegenArc").addEventListener("click", () => generatePhraseArc(true));
     document.getElementById("btnSaveArcSpark").addEventListener("click", () => {
@@ -2979,6 +3033,33 @@
       setTimeout(() => { b.textContent = "📋 Copy"; }, 1100);
     });
 
+    document.getElementById("btnFocusOne").addEventListener("click", () => {
+      if (state.mode === "arc") setMode("solo");
+      state.focusOne = !state.focusOne;
+      if (state.focusOne) {
+        state.reels[state.focusReelId].active = true;
+        if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
+      }
+      playChime("lock"); render();
+    });
+    document.getElementById("btnFocusExit").addEventListener("click", () => {
+      state.focusOne = false; playChime("lock"); render();
+    });
+    document.getElementById("btnFocusSpin").addEventListener("click", () => spinUnlocked(true));
+    document.getElementById("btnFocusRandom").addEventListener("click", surpriseSingleFocus);
+    document.getElementById("focusTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.focusStep) {
+        stepFocusReel(Number(btn.dataset.focusStep));
+      } else if (btn.dataset.focusId) {
+        state.focusReelId = btn.dataset.focusId;
+        state.reels[state.focusReelId].active = true;
+        if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
+        playChime("lock"); render();
+      }
+    });
+
     document.getElementById("btnExplainToggle").addEventListener("click", () => { state.showExplain = !state.showExplain; render(); });
     document.getElementById("btnFloorMode").addEventListener("click", () => { state.floorMode = !state.floorMode; render(); });
     document.getElementById("btnSound").addEventListener("click", () => {
@@ -3001,7 +3082,13 @@
         state.reels[id].locked = !state.reels[id].locked;
         playChime("lock"); render();
       } else if (e.key.toLowerCase() === "m") { shiftOneReel(); }
+      else if (e.key.toLowerCase() === "o") {
+        if (state.mode === "arc") setMode("solo");
+        state.focusOne = !state.focusOne; playChime("lock"); render();
+      } else if (state.focusOne && e.key === "ArrowRight") { stepFocusReel(1); }
+      else if (state.focusOne && e.key === "ArrowLeft") { stepFocusReel(-1); }
       else if (e.key.toLowerCase() === "f") { flipAll(); }
+      else if (e.key.toLowerCase() === "r") { restartStudio(); }
       else if (e.key.toLowerCase() === "e") { state.showExplain = !state.showExplain; render(); }
       else if (e.key.toLowerCase() === "v") { state.floorMode = !state.floorMode; render(); }
       else if (e.key.toLowerCase() === "s") { saveSpark(""); }
@@ -3011,7 +3098,6 @@
     spinUnlocked(false);
     resetTimer();
 
-    // Register offline Service Worker when hosted on GitHub Pages / HTTPS
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
