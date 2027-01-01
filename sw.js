@@ -1,7 +1,11 @@
-const CACHE_NAME = "movement-catalyst-v2-6";
+const CACHE_NAME = "movement-catalyst-v3-0";
 const ASSETS = [
   "./",
   "./index.html",
+  "./style.css",
+  "./prompts-data.js",
+  "./audio.js",
+  "./app.js",
   "./manifest.json",
   "./apple-touch-icon.png",
   "./icon-192.png",
@@ -46,8 +50,8 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(() =>
-        caches.match(event.request).then((hit) =>
-          hit || (event.request.mode === "navigate" ? caches.match("./index.html") : Response.error())
+        caches.match(event.request, { ignoreSearch: true }).then((hit) =>
+          hit || (event.request.mode === "navigate" ? caches.match("./index.html", { ignoreSearch: true }) : Response.error())
         )
       )
   );
