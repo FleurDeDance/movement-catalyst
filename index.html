@@ -103,9 +103,226 @@
     .brand .subtitle {
       font-size: 0.78rem;
       color: var(--text-muted);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       font-weight: 600;
+    }
+
+    /* Collapsible Mode Guide & Objective Card */
+    .guide-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--effort-c) 9%, var(--bg-card)), color-mix(in srgb, var(--catalyst-c) 9%, var(--bg-card)));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .guide-card.hidden { display: none; }
+
+    .guide-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .guide-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .guide-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--effort-c);
+      background: var(--effort-bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .guide-title {
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .guide-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .guide-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      max-width: 92ch;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 12px;
+    }
+    @media (max-width: 780px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    .guide-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.84rem;
+    }
+    .guide-box-label {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--effort-c);
+      margin-bottom: 5px;
+    }
+    .guide-box.steps-box .guide-box-label { color: var(--shape-c); }
+    .guide-box p { color: var(--text); line-height: 1.45; }
+    .guide-tip {
+      margin-top: 7px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+    }
+    .guide-box ol {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-muted);
+    }
+    .guide-box ol li strong { color: var(--text); }
+
+    /* Basics Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 9, 12, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+    .modal-backdrop.visible { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+    }
+    .modal-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .basics-lead {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .basics-lenses {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .basics-lens {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--lens-c);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+    .basics-lens strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--lens-c);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 3px;
+    }
+    .basics-lens span {
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: block;
+    }
+    .basics-tips {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .basics-tips h4 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--effort-c);
+      margin-bottom: 6px;
+    }
+    .basics-tips ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .basics-tips li strong { color: var(--text); }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-foot-note {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+
+    /* Collapsible Studio Options Drawer (Scope & Guided Sessions) */
+    .quick-launch.hidden-bar { display: none; }
+    .scope-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .header-actions {
@@ -886,6 +1103,7 @@
     .reels-grid.focus-one .prompt-action-box { font-size: 0.95rem; padding: 12px 14px; }
 
     /* FLOOR VIEW */
+    body.floor-mode .guide-card,
     body.floor-mode .quick-launch,
     body.floor-mode .control-bar,
     body.floor-mode .kbd-hint,
@@ -911,7 +1129,7 @@
 
     @media print {
       body { background: #fff !important; color: #111 !important; }
-      .quick-launch, .control-bar, .action-bar, .timer-strip, .session-banner, .header-actions, .kbd-hint, .reel-controls, .flip-btn, .focus-bar, .close-drawer, .spark-input-row, .studio-toast, #btnCopySynthesis, #btnRegenArc, #btnSaveArcSpark, #btnToggleA, #btnToggleB { display: none !important; }
+      .guide-card, .modal-backdrop, .quick-launch, .control-bar, .action-bar, .timer-strip, .session-banner, .header-actions, .kbd-hint, .reel-controls, .flip-btn, .focus-bar, .close-drawer, .spark-input-row, .studio-toast, #btnCopySynthesis, #btnRegenArc, #btnSaveArcSpark, #btnToggleA, #btnToggleB { display: none !important; }
       .reel-card, .ref-card, .synthesis-box, .arc-card { box-shadow: none !important; break-inside: avoid; border: 1px solid #ccc !important; background: #fff !important; color: #111 !important; }
       .reels-grid { grid-template-columns: repeat(2, 1fr) !important; }
       .prompt-cue, .prompt-action-box, .ref-card ul { color: #333 !important; }
@@ -923,28 +1141,89 @@
     <header>
       <div class="brand">
         <h1>Movement Catalyst</h1>
-        <span class="subtitle">Pro Laban / Bartenieff Creative Studio</span>
+        <span class="subtitle">Laban &amp; Somatic Improv Studio · 91 Prompts</span>
       </div>
       <div class="header-actions">
-        <button id="btnFocusOne" title="Focus on one movement card at a time to reduce overwhelm (Key O)">🎯 Focus 1 Card</button>
-        <button id="btnExplainToggle" class="badge-on" title="Show/hide brief concept explanations inside every card (Key E)">ⓘ Explain: On</button>
-        <button id="btnFloorMode" title="Expand cards for reading from across the studio floor (Key V)">⛶ Floor View</button>
-        <button id="btnHabitDrawer" title="Bias spins away from your default movement habits">🧭 Habit-Breaker <span id="habitStatus"></span></button>
+        <button id="btnGuideToggle" class="badge-on" title="Show or hide Mode Guide &amp; Objective">? Guide</button>
+        <button id="btnBasicsModal" title="New to Laban or Movement Catalyst? Plain-English Basics">Basics</button>
+        <button id="btnHabitDrawer" title="Steer prompts away from your default movement habits">🧭 Habit-Breaker <span id="habitStatus"></span></button>
         <button id="btnSparksDrawer" title="Saved creative combos &amp; choreography notes">✦ Sparks (<span id="sparkCount">0</span>)</button>
         <button id="btnRefDrawer" title="Quick BESS, Phrasing &amp; Time Map Reference">📖 Reference</button>
-        <button id="btnSound" title="Toggle gentle studio chime">🔔 Chime</button>
-        <button id="btnTheme" title="Switch Dark/Light Studio Mode">☀️ Light</button>
-        <button id="btnPrint" title="Print current board or reference sheet">🖨 Print</button>
+        <button id="btnFloorMode" title="Expand cards for reading from across the studio floor (Key V)">⛶ Floor</button>
+        <button id="btnExplainToggle" class="badge-on" title="Show/hide plain-English explanations inside every card (Key E)">ⓘ Explain: On</button>
+        <button id="btnSound" title="Toggle gentle studio chime" aria-label="Toggle studio chime">🔔</button>
+        <button id="btnTheme" title="Switch Dark/Light Studio Mode" aria-label="Switch Dark or Light theme">☀️</button>
+        <button id="btnPrint" title="Print current board or reference sheet" aria-label="Print">🖨</button>
       </div>
     </header>
 
-    <!-- 1-Tap Instant Sessions -->
-    <div class="quick-launch">
-      <span class="quick-label">⚡ 1-Tap Studio Launch</span>
-      <button class="preset-btn" data-preset="warmup5">⚡ 5-Min Pro Warm-Up</button>
+    <!-- Collapsible Mode Guide & Objective Card -->
+    <section class="guide-card" id="modeGuideCard" aria-label="Mode Description and Objective">
+      <div class="guide-card-top">
+        <div class="guide-title-group">
+          <span class="guide-badge" id="guideBadge">MODE 1 • SOLO &amp; CHOREOGRAPHY</span>
+          <h2 class="guide-title" id="guideTitle">Movement Catalyst — Break Habits &amp; Spark Fresh Choreography</h2>
+        </div>
+        <div class="guide-top-actions">
+          <button id="btnGuideBasics" type="button">📘 New to Laban?</button>
+          <button id="btnGuideHide" type="button" title="Hide guide card">Hide</button>
+        </div>
+      </div>
+      <p class="guide-desc" id="guideDesc"></p>
+      <div class="guide-grid">
+        <div class="guide-box">
+          <span class="guide-box-label">🎯 Your Objective</span>
+          <p id="guideObjective"></p>
+          <div class="guide-tip" id="guideTip"></div>
+        </div>
+        <div class="guide-box steps-box">
+          <span class="guide-box-label">👣 How to Practice</span>
+          <ol id="guideStepsList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Controls -->
+    <div class="control-bar">
+      <div class="control-group">
+        <span class="group-label">Mode</span>
+        <div class="segmented" id="modeSelect" role="group" aria-label="Practice Mode">
+          <button data-mode="solo" class="active">Solo / Choreo</button>
+          <button data-mode="partner">Partner / WCS</button>
+          <button data-mode="mismatch">Secret Mismatch</button>
+          <button data-mode="arc">3-Part Phrase</button>
+        </div>
+      </div>
+
+      <div class="control-group" id="viewSwitchGroup">
+        <span class="group-label">Cards</span>
+        <div class="segmented" id="viewModeSelect" role="group" aria-label="Card Display">
+          <button data-view="one" id="btnViewOne" class="active" title="Focus on one movement card at a time (Key O)">🎯 1 Card (Guided)</button>
+          <button data-view="all" id="btnViewAll" title="See and combine all 5 movement reels at once (Key O)">⊞ All 5 Reels</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <button id="btnToggleQuickLaunch" title="Show or hide 1-Tap Timed Sessions &amp; Deck Scope filters">⚡ Guided Sessions &amp; Filters ▾</button>
+        <button id="btnToggleTimer" title="Auto-change one prompt every 16/32 counts or on a timer">⏱ Auto-Shift Timer</button>
+      </div>
+    </div>
+
+    <!-- Collapsible 1-Tap Guided Sessions & Deck Scope Bar (Progressive Disclosure) -->
+    <div class="quick-launch hidden-bar" id="quickLaunchBar">
+      <span class="quick-label">⚡ 1-Tap Timed Sessions</span>
+      <button class="preset-btn" data-preset="warmup5">⚡ 5-Min Warm-Up</button>
       <button class="preset-btn" data-preset="habit10">🔥 10-Min Habit Breaker</button>
-      <button class="preset-btn" data-preset="wcsSong">💃 1-Song WCS / Partner Lab</button>
-      <button class="preset-btn" data-preset="phraseArc">🎭 3-Part Phrase Architect</button>
+      <button class="preset-btn" data-preset="wcsSong">💃 1-Song Partner Lab</button>
+      <button class="preset-btn" data-preset="phraseArc">🎭 3-Part Phrase Story</button>
+      <span class="scope-wrap">
+        <span class="group-label" style="margin-left:6px;">Prompt Depth</span>
+        <div class="segmented" id="scopeSelect">
+          <button data-scope="all" class="active" title="All 91 prompts: Full BESS, States, Drives, Somatics, Phrasing &amp; Disruptors">All 91 Prompts</button>
+          <button data-scope="bess" title="Core Laban/Bartenieff vocabulary: Body, Effort, Shape, Space">Laban Core (BESS)</button>
+          <button data-scope="deep" title="Advanced territory: States, Drives, Carving, Cube Diagonals, Somatics &amp; Disruptors">Deep Lab Only</button>
+        </div>
+      </span>
     </div>
 
     <!-- Active Instant Session Banner -->
@@ -960,32 +1239,6 @@
         <button id="btnSessionPause">⏸ Pause</button>
         <button id="btnSessionNext">Skip Phase →</button>
         <button id="btnSessionStop">✕ End</button>
-      </div>
-    </div>
-
-    <!-- Main Controls -->
-    <div class="control-bar">
-      <div class="control-group">
-        <span class="group-label">Context</span>
-        <div class="segmented" id="modeSelect">
-          <button data-mode="solo" class="active">Solo / Choreo</button>
-          <button data-mode="partner">Partner / WCS</button>
-          <button data-mode="mismatch">Secret Mismatch</button>
-          <button data-mode="arc">3-Part Phrase</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <span class="group-label">Deck Scope</span>
-        <div class="segmented" id="scopeSelect">
-          <button data-scope="all" class="active" title="All 91 prompts: Full BESS, States, Drives, BMC, Phrasing, Time Map &amp; Anatomy of Art">Full Pro Mix</button>
-          <button data-scope="bess" title="Pure Laban/Bartenieff core: BESS + Efforts + States + Drives">Pure BESS</button>
-          <button data-scope="deep" title="Strictly advanced territory: States, Drives, Carving, Cube Diagonals, BMC &amp; Beller Disruptors">Deep Lab Only</button>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <button id="btnToggleTimer">⏱ Auto-Shift Timer</button>
       </div>
     </div>
 
@@ -1124,17 +1377,18 @@
       </div>
     </section>
 
-    <!-- Primary Action Bar (with new Restart / Refresh button!) -->
+    <!-- Primary Action Bar -->
     <div class="action-bar">
       <div class="main-spins">
-        <button class="primary" id="btnSpinAll">🎲 Spin Unlocked</button>
-        <button id="btnShiftOne" title="Keep momentum — mutate just ONE unlocked reel (Key M)">⚡ Shift 1 Reel</button>
-        <button id="btnFlipAll" title="Invert Effort/Space/Shape polarities (Key F)">⇄ Polarity Flip</button>
+        <button class="primary" id="btnSpinAll">🎲 New Prompt</button>
+        <button id="btnFocusRandom" title="Pick a random movement lens and draw a fresh prompt">✨ Surprise Lens</button>
+        <button id="btnShiftOne" title="Keep momentum — change just ONE unlocked card (Key M)">⚡ Change 1 Card</button>
+        <button id="btnFlipAll" title="Flip to the exact contrasting movement quality (Key F)">⇄ Contrast Flip</button>
         <button id="btnUnlockAll" title="Unlock &amp; show all 5 reels">🔓 Unlock All</button>
-        <button id="btnRestart" class="restart-btn" title="Stop timers/sessions, reset all 5 reels, and roll a fresh start (Key R)">↺ Restart / Refresh</button>
+        <button id="btnRestart" class="restart-btn" title="Stop timers/sessions, unlock reels, and draw fresh (Key R)">↺ Restart</button>
       </div>
       <div class="main-spins">
-        <button id="btnQuickSpark">✦ Save Spark</button>
+        <button id="btnQuickSpark" title="Save this prompt to your Sparks Journal (Key S)">✦ Save Spark</button>
       </div>
     </div>
 
@@ -1170,17 +1424,15 @@
       </div>
     </div>
 
-    <!-- Single-Card Focus Bar (One option at a time) -->
+    <!-- Single-Card Focus Category Stepper -->
     <section class="focus-bar" id="focusBar">
       <div class="focus-top">
         <div>
-          <span class="focus-title">🎯 Single-Card Focus Mode</span>
-          <span style="font-size:0.83rem; color:var(--text-muted); margin-left:8px;">Explore one concept cleanly at a time—step through or spin just this card.</span>
+          <span class="focus-title">🎯 1-Card Focus</span>
+          <span style="font-size:0.83rem; color:var(--text-muted); margin-left:8px;">Pick any movement lens below and live inside one idea—ready to layer? Tap <strong>All 5 Reels</strong> above.</span>
         </div>
         <div class="control-group">
-          <button id="btnFocusSpin" class="primary" style="padding:7px 14px; font-size:0.83rem;">🎲 New Prompt</button>
-          <button id="btnFocusRandom" title="Pick a random category and fresh prompt">✨ Surprise 1</button>
-          <button id="btnFocusExit">✕ Show All 5</button>
+          <button id="btnFocusExit">⊞ Show All 5 Reels</button>
         </div>
       </div>
       <div class="focus-tabs" id="focusTabs"></div>
@@ -1199,9 +1451,61 @@
     </section>
 
     <div class="kbd-hint">
-      Shortcuts: <kbd>Space</kbd> Spin · <kbd>O</kbd> Focus 1 Card · <kbd>←</kbd>/<kbd>→</kbd> Step Card · <kbd>1</kbd>–<kbd>5</kbd> Lock Reel · <kbd>M</kbd> Shift 1 Reel · <kbd>F</kbd> Polarity Flip · <kbd>R</kbd> Restart · <kbd>E</kbd> Explain · <kbd>V</kbd> Floor View · <kbd>S</kbd> Save Spark
+      Shortcuts: <kbd>Space</kbd> New Prompt · <kbd>O</kbd> 1-Card / All 5 · <kbd>←</kbd>/<kbd>→</kbd> Step Lens · <kbd>1</kbd>–<kbd>5</kbd> Lock Card · <kbd>M</kbd> Change 1 · <kbd>F</kbd> Contrast Flip · <kbd>R</kbd> Restart · <kbd>E</kbd> Explain · <kbd>V</kbd> Floor View · <kbd>S</kbd> Save Spark
     </div>
   </div>
+
+  <!-- Basics Modal: Plain-English Guide to Laban & Movement Catalyst -->
+  <div class="modal-backdrop" id="basicsModal" role="dialog" aria-modal="true" aria-labelledby="basicsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="basicsModalTitle">Welcome to Movement Catalyst</h2>
+          <p class="modal-sub">A plain-English guide to Laban/Bartenieff movement lenses—no theory degree required.</p>
+        </div>
+        <button id="btnBasicsClose" type="button" aria-label="Close Basics Guide">✕</button>
+      </div>
+      <p class="basics-lead">
+        Every dancer develops favorite movement habits. Movement Catalyst gives you <strong>91 curated creative prompts</strong> organized into 5 practical lenses so you can step out of autopilot and discover fresh movement in solo practice, choreography, or partner dancing.
+      </p>
+      <div class="basics-lenses">
+        <div class="basics-lens" style="--lens-c:var(--body-c);">
+          <strong>1 · Body</strong>
+          <span><em>What initiates the move?</em> Breath, spine, core-to-edges, bones, or fluid momentum.</span>
+        </div>
+        <div class="basics-lens" style="--lens-c:var(--effort-c);">
+          <strong>2 · Effort</strong>
+          <span><em>What's the energy &amp; texture?</em> Heavy vs. light, sudden vs. sustained, punch vs. float.</span>
+        </div>
+        <div class="basics-lens" style="--lens-c:var(--shape-c);">
+          <strong>3 · Shape</strong>
+          <span><em>How does your body sculpt?</em> Pin, ball, wall, carving around a partner, or rising/sinking.</span>
+        </div>
+        <div class="basics-lens" style="--lens-c:var(--space-c);">
+          <strong>4 · Space</strong>
+          <span><em>Where do you reach &amp; travel?</em> Close-in vs. expansive reach, diagonals, filling or anchoring the floor.</span>
+        </div>
+        <div class="basics-lens" style="--lens-c:var(--catalyst-c);">
+          <strong>5 · Catalyst</strong>
+          <span><em>The creative plot twist!</em> Timing shifts (suspension, urgency) and artistic habit-disruptors.</span>
+        </div>
+      </div>
+      <div class="basics-tips">
+        <h4>How to Get the Most Out of This Studio</h4>
+        <ul>
+          <li><strong>Start with 1 Card (Guided):</strong> Living inside a single idea for 30–60 seconds creates deeper discovery than trying to juggle 5 rules at once. Switch to <strong>All 5 Reels</strong> whenever you want to layer!</li>
+          <li><strong>Use Contrast Flip (⇄):</strong> Immediately flip your current prompt to its exact opposite (e.g., <em>Punch ↔ Float</em>) to feel both sides of the spectrum.</li>
+          <li><strong>Try Habit-Breaker (🧭):</strong> Check off your comfort habits and the app will steer future spins toward your underused movement territory.</li>
+          <li><strong>Save Sparks (✦):</strong> When a prompt unlocks something magical in your body, save it with a quick note so you can revisit or export it later.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <span class="modal-foot-note">Tip: Toggle <strong>? Guide</strong> anytime to show or hide the objective card above.</span>
+        <button class="primary" id="btnBasicsDone" type="button">Got It — Let’s Move!</button>
+      </div>
+    </div>
+  </div>
+
   <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
 
   <script>
@@ -2070,13 +2374,69 @@
     };
 
     // =========================================================================
+    // MODE DESCRIPTIONS & OBJECTIVES (Collapsible Student Guide)
+    // =========================================================================
+    const MODE_GUIDES = {
+      solo: {
+        badge: "MODE 1 • SOLO & CHOREOGRAPHY",
+        title: "Movement Catalyst — Break Habits & Spark Fresh Choreography",
+        desc: "Step out of trained muscle memory using 5 Laban/Bartenieff movement lenses—Body, Effort, Shape, Space, and Catalyst. Start with one card at a time, or layer all 5 reels when you want a deeper puzzle.",
+        objective: "Live inside the active prompt for 30–60 seconds (or one full track) and notice what new shapes, rhythms, or pathways appear when you stop dancing on autopilot.",
+        tip: "💡 Tip: Press Contrast Flip (⇄) mid-phrase to immediately feel the exact opposite movement quality.",
+        steps: [
+          "Read <strong>What it is</strong> and the <strong>Solo / Choreo Cue</strong> on the card below.",
+          "Put on a song and dance the prompt—tap <strong>New Prompt</strong> (or Space) whenever you want a fresh idea.",
+          "Ready to combine layers? Switch to <strong>All 5 Reels</strong> above or open <strong>Guided Sessions</strong>."
+        ]
+      },
+      partner: {
+        badge: "MODE 2 • PARTNER & WEST COAST SWING",
+        title: "Partner Lab — Bring Fresh Texture Into Your Connection",
+        desc: "Every card translates into a partner-specific coaching cue for West Coast Swing and social partner dancing—transforming how you lead, follow, anchor, and converse in the slot.",
+        objective: "Weave the active movement quality into familiar basics (Sugar Push, Side Pass, Whip) while keeping timing, comfort, and clear frame intact.",
+        tip: "💡 Tip: Turn on Auto-Shift Timer (32 counts) to shift one quality automatically every musical phrase.",
+        steps: [
+          "Choose <strong>1 Card</strong> for both partners to share (or switch to <strong>All 5 Reels</strong> for a full challenge).",
+          "Read the <strong>Partner / WCS Cue</strong> and dance one full song honoring that texture.",
+          "Try <strong>Contrast Flip (⇄)</strong> halfway through the song to feel both sides of the dynamic."
+        ]
+      },
+      mismatch: {
+        badge: "MODE 3 • PARTNER GUESSING GAME",
+        title: "Secret Mismatch — Dance a Hidden Cue & Read Your Partner",
+        desc: "Each partner secretly peeks at their own hidden Effort and Catalyst prompt while sharing the same Body, Shape, and Space guidelines on the floor.",
+        objective: "Embody your secret prompt clearly enough that your partner can feel it in your frame and timing—while trying to read and guess theirs!",
+        tip: "💡 Tip: Tap Peek, read quietly, and tap Hide before passing the screen to your partner.",
+        steps: [
+          "<strong>Partner A</strong> taps Peek to read their hidden Effort &amp; Catalyst, then hides it.",
+          "<strong>Partner B</strong> peeks at their own secret prompts, then hides them.",
+          "Dance together for 30–60 seconds, then reveal both cards and compare guesses!"
+        ]
+      },
+      arc: {
+        badge: "MODE 4 • CHOREOGRAPHY ARCHITECT",
+        title: "3-Part Phrase Architect — Build a Complete 24-Beat Story",
+        desc: "Automatically composes a beginning (Seed), contrasting middle (Shift), and resolution (Peak) across three 8-count chapters—with built-in Laban polarity contrast.",
+        objective: "Make the shift between Part 1, Part 2, and Part 3 unmistakably clear so an audience (or partner) can feel the story evolve.",
+        tip: "💡 Tip: Love the arc you rolled? Click Save Arc to Sparks to keep it for rehearsal.",
+        steps: [
+          "Establish your voice cleanly in <strong>Part 1 (Counts 1–8)</strong>.",
+          "Commit to the dynamic contrast in <strong>Part 2 (Counts 9–16)</strong>.",
+          "Crystallize and resolve in <strong>Part 3 (Counts 17–24)</strong>, then hit <strong>New 3-Part Arc</strong>."
+        ]
+      }
+    };
+
+    // =========================================================================
     // STATE
     // =========================================================================
     const state = {
       mode: "solo",       // solo | partner | mismatch | arc
       scope: "all",       // all | bess | deep
-      focusOne: false,    // true = calm single-card spotlight mode
+      focusOne: true,     // default true = calm single-card spotlight for newcomers
       focusReelId: "effort",
+      guideVisible: true,
+      quickLaunchOpen: false,
       floorMode: false,
       showExplain: true,
       soundOn: true,
@@ -2135,7 +2495,19 @@
       } else {
         state.habitMode = Object.values(state.habits).some(Boolean);
       }
+      const fo = localStorage.getItem("movementCatalyst_focusOne");
+      if (fo !== null) state.focusOne = fo === "1";
+      const gv = localStorage.getItem("movementCatalyst_guideVisible");
+      if (gv !== null) state.guideVisible = gv !== "0";
     } catch (_) {}
+
+    function persistFocusOne() {
+      try { localStorage.setItem("movementCatalyst_focusOne", state.focusOne ? "1" : "0"); } catch (_) {}
+    }
+
+    function persistGuideVisible() {
+      try { localStorage.setItem("movementCatalyst_guideVisible", state.guideVisible ? "1" : "0"); } catch (_) {}
+    }
 
     let toastTimer = null;
     function showToast(msg) {
@@ -2401,17 +2773,43 @@
       render();
     }
 
-    function toggleFocusOne() {
-      if (state.mode === "arc") setMode("solo");
-      state.focusOne = !state.focusOne;
+    function spinAllFiveInitial() {
+      const chosenPeerIds = [];
+      REEL_META.forEach(m => {
+        state.reels[m.id].active = true;
+        state.reels[m.id].locked = false;
+        if (spinReel(m.id, false, chosenPeerIds) && state.reels[m.id].item) {
+          chosenPeerIds.push(state.reels[m.id].item.id);
+        }
+      });
+    }
+
+    function setFocusOne(nextVal, { playSound = true } = {}) {
+      if (state.mode === "arc" && nextVal) setMode("solo");
+      state.focusOne = Boolean(nextVal);
+      persistFocusOne();
       if (state.focusOne) {
         const allowed = getAllowedReelIds();
         if (!allowed.includes(state.focusReelId)) state.focusReelId = allowed[0];
         state.reels[state.focusReelId].active = true;
         if (!state.reels[state.focusReelId].item) spinReel(state.focusReelId, false);
+      } else {
+        // Ensure all allowed reels are populated when expanding to All 5 Reels
+        const allowed = getAllowedReelIds();
+        const peers = allowed.filter(id => state.reels[id].item).map(id => state.reels[id].item.id);
+        allowed.forEach(id => {
+          if (!state.reels[id].item) {
+            state.reels[id].active = true;
+            if (spinReel(id, false, peers) && state.reels[id].item) peers.push(state.reels[id].item.id);
+          }
+        });
       }
-      playChime("lock");
+      if (playSound) playChime("lock");
       render();
+    }
+
+    function toggleFocusOne() {
+      setFocusOne(!state.focusOne);
     }
 
     function stepFocusReel(delta) {
@@ -2452,7 +2850,6 @@
 
       // Reset scope, recent history, unlock & reactivate all 5 reels, restore clean solo/partner board
       setScope("all");
-      state.focusOne = false;
       REEL_META.forEach(m => {
         state.recentIds[m.id] = [];
         state.reels[m.id].locked = false;
@@ -2461,7 +2858,10 @@
       if (state.mode === "arc" || state.mode === "mismatch") {
         setMode("solo");
       }
-      spinUnlocked(true);
+      spinAllFiveInitial();
+      playChime("spin");
+      render();
+      showToast("Studio refreshed with fresh prompts");
     }
 
     function shiftOneReel(silent = false) {
@@ -3060,6 +3460,31 @@
       });
     }
 
+    function renderGuideCard() {
+      const g = MODE_GUIDES[state.mode] || MODE_GUIDES.solo;
+      const card = document.getElementById("modeGuideCard");
+      const btn = document.getElementById("btnGuideToggle");
+      if (!card || !btn) return;
+      card.classList.toggle("hidden", !state.guideVisible);
+      btn.classList.toggle("badge-on", state.guideVisible);
+      document.getElementById("guideBadge").textContent = g.badge;
+      document.getElementById("guideTitle").textContent = g.title;
+      document.getElementById("guideDesc").textContent = g.desc;
+      document.getElementById("guideObjective").textContent = g.objective;
+      document.getElementById("guideTip").textContent = g.tip;
+      document.getElementById("guideStepsList").innerHTML = g.steps.map(s => `<li>${s}</li>`).join("");
+    }
+
+    function openBasicsModal() {
+      const m = document.getElementById("basicsModal");
+      if (m) m.classList.add("visible");
+    }
+
+    function closeBasicsModal() {
+      const m = document.getElementById("basicsModal");
+      if (m) m.classList.remove("visible");
+    }
+
     function render() {
       const isArc = state.mode === "arc";
       const isPartner = (state.mode === "partner" || state.mode === "mismatch");
@@ -3069,11 +3494,23 @@
       const grid = document.getElementById("reelsGrid");
       const synthBox = document.getElementById("synthesisBox");
       const focusBar = document.getElementById("focusBar");
+      const viewSwitchGroup = document.getElementById("viewSwitchGroup");
 
-      document.getElementById("btnSpinAll").textContent = isArc ? "🎲 New 3-Part Arc" : "🎲 Spin Unlocked";
-      document.getElementById("btnShiftOne").style.display = isArc ? "none" : "";
+      if (viewSwitchGroup) viewSwitchGroup.style.display = isArc ? "none" : "flex";
+      const btnViewOne = document.getElementById("btnViewOne");
+      const btnViewAll = document.getElementById("btnViewAll");
+      if (btnViewOne && btnViewAll) {
+        btnViewOne.classList.toggle("active", isFocus);
+        btnViewAll.classList.toggle("active", !isFocus);
+      }
+
+      document.getElementById("btnSpinAll").textContent = isArc
+        ? "🎲 New 3-Part Arc"
+        : (isFocus ? "🎲 New Prompt" : "🎲 Spin Unlocked");
+      document.getElementById("btnFocusRandom").style.display = isFocus ? "" : "none";
+      document.getElementById("btnShiftOne").style.display = (isArc || isFocus) ? "none" : "";
       document.getElementById("btnFlipAll").style.display = isArc ? "none" : "";
-      document.getElementById("btnUnlockAll").style.display = isArc ? "none" : "";
+      document.getElementById("btnUnlockAll").style.display = (isArc || isFocus) ? "none" : "";
 
       grid.style.display = isArc ? "none" : "grid";
       grid.classList.toggle("focus-one", isFocus);
@@ -3143,9 +3580,6 @@
         if (!isFocus) document.getElementById("synthesisPrompt").innerHTML = buildSynthesisText();
       }
 
-      document.getElementById("btnFocusOne").classList.toggle("badge-on", isFocus);
-      document.getElementById("btnFocusOne").textContent = isFocus ? "✕ Show All 5" : "🎯 Focus 1 Card";
-
       const hBtn = document.getElementById("btnHabitDrawer");
       const hToggle = document.getElementById("btnToggleHabitMode");
       hBtn.classList.toggle("badge-on", state.habitMode);
@@ -3158,8 +3592,17 @@
       document.getElementById("btnExplainToggle").classList.toggle("badge-on", state.showExplain);
       document.getElementById("btnExplainToggle").textContent = state.showExplain ? "ⓘ Explain: On" : "ⓘ Explain: Off";
       document.getElementById("btnFloorMode").classList.toggle("badge-on", state.floorMode);
-      document.getElementById("btnFloorMode").textContent = state.floorMode ? "✕ Exit Floor View" : "⛶ Floor View";
+      document.getElementById("btnFloorMode").textContent = state.floorMode ? "✕ Exit Floor" : "⛶ Floor";
 
+      const qlBar = document.getElementById("quickLaunchBar");
+      const qlBtn = document.getElementById("btnToggleQuickLaunch");
+      if (qlBar && qlBtn) {
+        qlBar.classList.toggle("hidden-bar", !state.quickLaunchOpen);
+        qlBtn.classList.toggle("badge-on", state.quickLaunchOpen);
+        qlBtn.textContent = state.quickLaunchOpen ? "⚡ Guided Sessions & Filters ▴" : "⚡ Guided Sessions & Filters ▾";
+      }
+
+      renderGuideCard();
       renderArc();
       renderMismatch();
       renderSparks();
@@ -3434,11 +3877,36 @@
       }
     });
 
-    document.getElementById("btnFocusOne").addEventListener("click", toggleFocusOne);
-    document.getElementById("btnFocusExit").addEventListener("click", () => {
-      state.focusOne = false; playChime("lock"); render();
+    document.getElementById("viewModeSelect").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-view]");
+      if (!btn) return;
+      setFocusOne(btn.dataset.view === "one");
     });
-    document.getElementById("btnFocusSpin").addEventListener("click", () => spinUnlocked(true));
+    document.getElementById("btnToggleQuickLaunch").addEventListener("click", () => {
+      state.quickLaunchOpen = !state.quickLaunchOpen;
+      render();
+    });
+    document.getElementById("btnGuideToggle").addEventListener("click", () => {
+      state.guideVisible = !state.guideVisible;
+      persistGuideVisible();
+      render();
+    });
+    document.getElementById("btnGuideHide").addEventListener("click", () => {
+      state.guideVisible = false;
+      persistGuideVisible();
+      render();
+    });
+    document.getElementById("btnGuideBasics").addEventListener("click", openBasicsModal);
+    document.getElementById("btnBasicsModal").addEventListener("click", openBasicsModal);
+    document.getElementById("btnBasicsClose").addEventListener("click", closeBasicsModal);
+    document.getElementById("btnBasicsDone").addEventListener("click", closeBasicsModal);
+    document.getElementById("basicsModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeBasicsModal();
+    });
+
+    document.getElementById("btnFocusExit").addEventListener("click", () => {
+      setFocusOne(false);
+    });
     document.getElementById("btnFocusRandom").addEventListener("click", surpriseSingleFocus);
     document.getElementById("focusTabs").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
@@ -3457,18 +3925,27 @@
     document.getElementById("btnFloorMode").addEventListener("click", () => { state.floorMode = !state.floorMode; render(); });
     document.getElementById("btnSound").addEventListener("click", () => {
       state.soundOn = !state.soundOn;
-      document.getElementById("btnSound").textContent = state.soundOn ? "🔔 Chime" : "🔕 Muted";
+      document.getElementById("btnSound").textContent = state.soundOn ? "🔔" : "🔕";
+      showToast(state.soundOn ? "Studio chime on" : "Studio chime muted");
     });
     document.getElementById("btnTheme").addEventListener("click", () => {
       const html = document.documentElement;
       const next = html.dataset.theme === "dark" ? "light" : "dark";
       html.dataset.theme = next;
-      document.getElementById("btnTheme").textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+      document.getElementById("btnTheme").textContent = next === "dark" ? "☀️" : "🌙";
     });
     document.getElementById("btnPrint").addEventListener("click", () => window.print());
 
     window.addEventListener("keydown", (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "Escape") {
+        closeBasicsModal();
+        ["habitDrawer", "sparksDrawer", "refDrawer"].forEach(d => {
+          document.getElementById(d).classList.remove("visible");
+        });
+        if (state.floorMode) { state.floorMode = false; render(); }
+        return;
+      }
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT" || e.target.isContentEditable) return;
       if (e.code === "Space") {
         if (e.target.closest && e.target.closest("button, a")) return;
@@ -3510,6 +3987,9 @@
       if (audioCtx) {
         try { audioCtx.suspend().catch(() => {}); } catch (_) {}
       }
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
     }
     window.addEventListener("pagehide", stopAllMediaAndTimers);
     window.addEventListener("beforeunload", stopAllMediaAndTimers);
@@ -3517,8 +3997,9 @@
       if (e.data && e.data.type === "fddStopAudio") stopAllMediaAndTimers();
     });
 
-    // Initial spin
-    spinUnlocked(false);
+    // Initial spin (populate all 5 reels cleanly even when starting in 1-Card Focus!)
+    spinAllFiveInitial();
+    render();
     resetTimer();
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
