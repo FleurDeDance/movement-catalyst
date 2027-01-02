@@ -274,6 +274,8 @@
     welcomeOverlay: document.getElementById("welcomeOverlay"),
     welcomePathCards: Array.from(document.querySelectorAll("[data-welcome-path]")),
     welcomeEnterBtn: document.getElementById("welcomeEnterBtn"),
+    welcomeEnterProBtn: document.getElementById("welcomeEnterProBtn"),
+    whyHintNote: document.getElementById("whyHintNote"),
 
     completeOverlay: document.getElementById("completeOverlay"),
     completeTitle: document.getElementById("completeTitle"),
@@ -1727,12 +1729,16 @@
   // --------------------------------------------------------------------------
   // 11. Event Listeners
   // --------------------------------------------------------------------------
-  dom.brandHomeBtn.addEventListener("click", (e) => {
+  const returnToStart = (e) => {
+    stopAllMediaAndTimers();
     closeAllPopovers();
     closeStudioDrawer();
     dom.appShell.dataset.welcome = "open";
-    e.currentTarget.blur();
-  });
+    if (e && e.currentTarget) e.currentTarget.blur();
+  };
+  dom.brandHomeBtn.addEventListener("click", returnToStart);
+  const backStartBtn = document.getElementById("backStartBtn");
+  if (backStartBtn) backStartBtn.addEventListener("click", returnToStart);
 
   dom.modeMenuBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -2076,6 +2082,26 @@
     if (AudioEngine) AudioEngine.playLensTone(state.focusReelId, 0.85);
     render();
   });
+
+  if (dom.welcomeEnterProBtn) {
+    dom.welcomeEnterProBtn.addEventListener("click", () => {
+      if (AudioEngine) AudioEngine.ensureContext();
+      state.welcomed = true;
+      dom.appShell.dataset.welcome = "closed";
+      setMode("solo");
+      state.focusOne = false;
+      setScope("deep");
+      persistPrefs();
+      if (AudioEngine) AudioEngine.playLensTone(state.focusReelId, 0.85);
+      render();
+    });
+  }
+
+  if (dom.btnWhyItWorks && dom.whyHintNote) {
+    dom.btnWhyItWorks.addEventListener("click", () => {
+      dom.whyHintNote.hidden = true;
+    });
+  }
 
   // Session Complete Overlay Listeners
   dom.completeSaveSparkBtn.addEventListener("click", () => {

@@ -8,14 +8,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Movement Catalyst" />
   <meta name="description" content="Movement Catalyst by Fleur de Dance: Laban, Bartenieff &amp; somatic movement studio featuring 91 curated prompts." />
-  <link rel="manifest" href="manifest.json?v=3.0.0" />
+  <link rel="manifest" href="manifest.json?v=3.1.0" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <title>Movement Catalyst — Fleur de Dance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.0.0" />
+  <link rel="stylesheet" href="style.css?v=3.1.0" />
 </head>
 <body>
   <div
@@ -78,6 +78,13 @@
               <span class="brand-title">Movement Catalyst</span>
               <span class="brand-credit">Fleur de Dance</span>
             </span>
+          </button>
+
+          <button type="button" class="mode-pill" id="backStartBtn" title="Back to Start / Restart">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <path d="M10.5 3.5L6 8l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Start</span>
           </button>
 
           <span class="rail-divider" aria-hidden="true"></span>
@@ -335,6 +342,7 @@
                 <span class="physical-cue-kicker" id="spotlightActionLabel">Solo Studio Cue</span>
                 <p class="physical-cue-text" id="spotlightActionText">Overcome gravity effortlessly; let gaze and limbs wander in unhurried suspension.</p>
               </div>
+              <p class="why-hint-note" id="whyHintNote" style="margin:8px 0 0;font-size:0.76rem;opacity:0.72;text-align:center;">New to this term? Tap <strong>Why It Works</strong> above for a plain-English cue.</p>
             </div>
 
             <div class="card-foot-row">
@@ -717,6 +725,9 @@
               <polyline points="12 5 19 12 12 19"></polyline>
             </svg>
           </button>
+          <button type="button" class="complete-ghost-btn" id="welcomeEnterProBtn" style="margin-top:8px;font-size:0.8rem;">
+            Experienced Dancer? Jump to All 5 Reels &middot; Deep Lab &rarr;
+          </button>
         </div>
       </div>
     </div>
@@ -752,8 +763,8 @@
     <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="prompts-data.js?v=3.0.0"></script>
-  <script src="audio.js?v=3.0.0"></script>
-  <script src="app.js?v=3.0.0"></script>
+  <script src="prompts-data.js?v=3.1.0"></script>
+  <script src="audio.js?v=3.1.0"></script>
+  <script src="app.js?v=3.1.0"></script>
 </body>
 </html>
